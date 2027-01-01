@@ -517,6 +517,43 @@ test('Shepherd leads to the one-time sweep and scheduled check controls in both 
   }
 });
 
+// spec[ref spec.describe.only-shipped]
+test('the guide distinguishes quota, working agents, and fuel in every edition', async () => {
+  const docs = html.get('/docs');
+  const downloads = [await file('docs.md'), await file('llms-full.txt')];
+  const sections = (title) => {
+    const page = docs.split('<h2 id="' + title.toLowerCase() + '">')[1]?.split('<h2 ')[0];
+    const parts = downloads.map(copy => copy.split('\n## ' + title + '\n')[1]?.split('\n## ')[0]);
+    assert.ok(page && parts.every(Boolean), title);
+    const source = title === 'Missions' ? '/blob/main/docs/missions.md#see-what-a-mission-used' : '#read-the-screen';
+    for (const part of [page, ...parts]) {
+      assert.ok(part.includes('https://github.com/vaportown/vapor' + source), title);
+      if (title !== 'Usage') assert.ok(part.includes('/vaportown/vapor/releases/tag/v0.8.14'), title);
+    }
+    return [text(page), ...parts].map(part => part.replaceAll('**', '')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\s+/g, ' '));
+  };
+  for (const copy of sections('Sessions')) {
+    assert.match(copy, /Ctrl\+R.*Rex/);
+    assert.match(copy, /Activity.*seven days.*helpers/);
+    assert.match(copy, /one US cent at reference API prices/);
+    assert.match(copy, /solid line.*login switch.*dotted line.*needed you/);
+  }
+  for (const copy of sections('Missions')) {
+    assert.match(copy, /source build.*Enter.*daily fuel.*Open chat/);
+    assert.match(copy, /0\.8\.14 release.*Enter opens the chat/);
+    assert.match(copy, /80%.*fuel limit/);
+  }
+  for (const copy of sections('Usage')) {
+    assert.match(copy, /Agents.*mission workers.*subagents/);
+    assert.match(copy, /Sessions may pause.*first usable login/);
+    assert.match(copy, /80% left, limit in 30m.*five-hour limit/);
+    assert.match(copy, /5h 35% left.*five-hour allowance/);
+    assert.match(copy, /at limit.*login can’t take work.*meter still shows room/);
+    assert.match(copy, /three hours.*last hour/);
+  }
+});
+
 // spec[ref mission.fuel.optional]
 test('the home page and mission guide lead to the same previews and report behavior in both editions', async () => {
   const essay = '/blog/long-running-coding-agents';
