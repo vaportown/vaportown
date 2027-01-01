@@ -108,7 +108,6 @@ it("runs authenticated relay WebSockets, targeted RPC and live revocation in wor
     assert.equal(forum.path, "/v1/forum/snapshot?project=Project+A");
     agent.send(JSON.stringify({ type:"rpc_response", request_id:forum.request_id, status:200, body:{ threads:[] } }));
     assert.deepEqual(await (await loadingForum).json(), { threads:[] });
-    // spec[verify forum.view.documents]
     const thread = "/api/relay/v1/forum?host_id=mac1&project=C%2B%2B%20%26%20D&thread=t-1";
     for (const offset of ["", "&offset=0", "&offset=16384", "&offset=9007199254740993"]) {
       const incoming = messageWhere(agent, event => event.type === "rpc_request");

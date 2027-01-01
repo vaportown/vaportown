@@ -374,7 +374,6 @@ function asStr(val: unknown): string | null {
   return typeof val === "string" && val.trim().length > 0 ? val.trim() : null;
 }
 
-// spec[impl forum.view.documents]
 /** Scope cursors to thread reads. Forward decimal offsets as text for the host to
  * check against the post without rounding them through a JavaScript number. */
 export function forumHostQuery(params: URLSearchParams, threadRead: boolean): URLSearchParams | null {
