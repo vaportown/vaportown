@@ -209,19 +209,17 @@ You see fewer requests than your agents make, because [Vapor allows the routine 
 
 ## Sessions {#sessions}
 
-Your sessions stand in the order of their tabs in Rex. The heading counts them, such as “9 working · 3 done”.
+Tap a live session or press Enter to read and reply. Esc takes you back. Ctrl+R opens its pane in Rex. Ctrl+F searches titles and chapter summaries.
 
-| In the list | What it does |
-| --- | --- |
-| Ctrl+F or / | Search titles and summaries |
-| Tab | Show all, working, done, or closed sessions |
-| Shift+Tab | Sort by Rex’s order or by last update |
-| Right | Show the chapters: each part of the work, with a summary |
-| Enter | Go to the pane, or open a closed session again |
+In the [source build](https://github.com/vaportown/vapor#read-the-screen), sessions that need you come first. Titles and updates get up to two lines each. Open a card for the login, model, and effort. Details fill panes under 92 columns, replace the lists at 92 to 218 columns, and sit beside them at 219 or more.
 
-Sessions in another terminal are under “Outside Rex”. Agents that you started without Vapor aren’t in the list. After Rex restarts, Vapor offers to open the sessions that ended with it.
+Find the [fuel](#trail) chart below the latest exchange or in **Activity** (**Log** in a narrow pane). It covers up to seven days. Each bar shows what the session and its helpers used in that interval. One fuel is one US cent at reference API prices. A solid line marks a login switch. A dotted line marks a request that needed you.
 
-In a pane of 92 columns or more, a preview of the row you point at opens at the right. For a session, it shows the chapters and the last steps. From 219 columns, your sessions stand next to it.
+“At least” means the total may be incomplete. OpenCode has no fuel readings. Sessions using a [saved connection](#connections) have no fuel chart.
+
+In the [0.8.14 release](https://github.com/vaportown/vapor/releases/tag/v0.8.14), Tab filters by status. Shift+Tab switches between Rex tab order and latest update. Right shows chapters. At 92 columns or more, a preview opens on the right.
+
+Vapor lists sessions it started, including those **Outside Rex**. After Rex restarts, Vapor offers to reopen the sessions that ended with it.
 
 Vapor uses at most three groups of tabs in Rex: one for its screen, one for sessions, and one for missions. It moves nothing else. Rex calls such a group a session, but on this page a session is one conversation with an agent.
 
@@ -351,7 +349,11 @@ A chat opens, and a manager takes over. It picks models, starts sessions, and ch
 
 A mission’s questions join the others under your prompt, and the rest of its work goes on while you decide.
 
-Each mission has a row that says what it does, or when Vapor looks at it next. Press Enter on it to open the chat. Press Right to see the brief, the sessions, and the log, and to pause, resume, or archive the mission. `vapor mission --help` lists the commands that do the same.
+In the [source build](https://github.com/vaportown/vapor/blob/main/docs/missions.md#see-what-a-mission-used), tap a mission or press Enter for its brief, workers, log, and daily [fuel](#trail) use. Today is on the right. Lines mark login switches and requests that needed you. Choose **Open chat** to talk to the manager. At 80% of its fuel limit, a working mission shows the percentage used on its card.
+
+In the [0.8.14 release](https://github.com/vaportown/vapor/releases/tag/v0.8.14), Enter opens the chat. Press Right for details.
+
+From the details, you can pause, resume, or archive the mission. Run `vapor mission --help` for the commands.
 
 If you close the chat’s pane, Vapor archives the mission a minute later. If you close the whole Missions group in Rex, its missions pause, and Vapor asks whether to resume them.
 
@@ -486,20 +488,29 @@ For a health check that should run whenever a login has room, omit the fuel sett
 
 ## Usage {#usage}
 
-See [how a session switches logins](#limits) when a subscription runs out.
+In the [source build](https://github.com/vaportown/vapor#read-the-screen), **Antigravity 87% left** means those logins have used about 13% of their primary allowance. They can still be busy. Open a login to see separate Claude limits when Antigravity reports them.
 
-The heading says for each client when its logins will be empty, or how much they have left, such as “Codex ~Sat 11am · Antigravity 87%”. If all your logins are of one client, it shows the forecast below. Otherwise the forecast for all of them stands beside a curve of the days ahead, in a pane with room for it. It is an estimate from your last two days of use.
+The **Agents** column counts who’s working on each login on this computer, including mission workers, managers during calls, and subagents the client reports. One [session](#sessions) with two helpers can count as three. An idle session can count as zero.
 
-| The forecast | What it means |
+**Sessions may pause Sun 12am–1am** means sessions may run out of [logins they can use](#limits) at midnight. Work can resume around 1am when the first usable login has room. The curve shows the quota left across clients. A later rise means more quota becomes available.
+
+| In Usage | What it means |
 | --- | --- |
-| On pace, resets Mon 7pm | What is left lasts until the reset. |
-| Depleted Sat 10pm, resets Mon 1pm | At this speed, every login is empty on Saturday at 10pm. |
-| 40% expires Mon 1pm | At this speed, that share of a full week goes unused. |
-| Empty, resets in 44m | Nothing is left. Sessions wait for the first login with room. |
+| 80% left, limit in 30m | A five-hour limit can stop work with 80% of the week left. |
+| 5h 35% left | Only the five-hour allowance is known. |
+| at limit | This login can’t take work, even if the meter still shows room. |
+| empty ~Sat 11am | This allowance may run out around 11am on Saturday. |
+| ready Sun 5am | This login can take work again at 5am on Sunday. |
+| resets Mon | The allowance should last until Monday’s reset. |
+| 40% expires Mon 1pm | Vapor expects 40% of a full week’s quota to go unused. |
 
-Each login has a row: three letters of its address, what is left, how long that lasts, when it resets, and its speed over the last three hours. “next” marks the one that takes over. Move to a row, and the last line of the screen names the login in full. A new session starts on the one that resets first, so less expires unused. If all are empty, sessions wait, and each goes on by itself when a login has room.
+Below 92 columns, tap the chart or the daily token count to see logins. Esc closes the list. Select a login for its full name and open sessions. “Next up” marks the next login, usually the one that resets first.
 
-While a mission is active, the last login with room holds back 10% for mission managers. Press Enter in a waiting session to let it use that part.
+**Rate** averages hourly use over three hours. With continuous readings, Vapor can give the last hour more weight when usage and agent counts rise or fall together. It skips this adjustment for Antigravity logins with separate Claude limits. For later days, Vapor uses up to two days of readings.
+
+On older screens, **Codex ~Sat 11am** estimates when Codex may hit a limit. **At its own pace** uses one login’s recent rate. **Quota · 3 clients** combines three clients’ allowances. **Login back** estimates when work can resume. **Refill** marks a later rise in quota.
+
+While a mission is active, the last login with room reserves 10% for managers until an hour before its reset. Press Enter in a waiting session to let it use that part.
 
 ## Commands in Vapor Grid {#grid}
 
