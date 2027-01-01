@@ -187,9 +187,9 @@
   },
   "site.changelog": {
     "assessment": "supported",
-    "date": "2026-12-31",
-    "evidence": "Compared all 27 notes with published tags, UTC dates and downloads. Verified standalone Browser 0.17.0 profile icons and the 0.16.8 change to empty text in browser_type. Tested Trail 0.6.25 with a simulated macOS scheduler, including a failed reload and retry. Checked the shared index warning, filters, permalinks, metadata, both Markdown formats, RSS and sitemap.",
-    "fingerprint": "d884ca3453330c32f03865fa9c56c82479e742732fd1be522abbd0dde6d65e3a"
+    "date": "2027-01-01",
+    "evidence": "Matched all 32 notes to public downloads, tags and UTC dates. Tested Grid batches, runner exclusions and GitHub Actions wait estimates with released Mac binaries and synthetic jobs. Verified Show Fuel and the separate host approval in Vapor for Mac 0.14.121. Checked the standalone Browser 0.18.1 profile filter with synthetic logins. Verified phone and desktop filters, release pages, metadata, Markdown, RSS and sitemap.",
+    "fingerprint": "c2a928e38309b521365adecf76f11333b228af77dfb95873eb6ef28a94df508b"
   },
   "site.field-history": {
     "assessment": "supported",
@@ -247,9 +247,9 @@
   },
   "site.source-license": {
     "assessment": "supported",
-    "date": "2026-12-31",
-    "evidence": "Verified the remaining five product and guide pairs against their repositories, the Pricing notices against the three MIT sources, and the downloadable license with the built Worker. All 27 release pages link to their own terms across 25 tagged licenses. Removing the session layout guide removed its Vapor license footer.",
-    "fingerprint": "08ee4e9fd5cf5c0048c0563946ee8f5b6979348b5dbbbf32d438f379250d8b0c"
+    "date": "2027-01-01",
+    "evidence": "Verified the product and guide footers, Pricing notices and downloadable site license. All 32 release pages link to the license at their own tag. Checked 30 tagged licenses and the six source branches, including the standalone Browser terms and MIT licenses for Grid and Vapor for Mac.",
+    "fingerprint": "94f4701db15d0a3291085c122b72bd8c04ebf23f48b40d1e7fab8d0c39ad16e3"
   },
   "site.trail-coverage": {
     "assessment": "supported",

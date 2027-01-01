@@ -1,6 +1,46 @@
 // See docs/editorial/changelog.md. Dates are UTC. Keep each published slug stable.
 export const entries = [
   {
+    product: 'grid', version: '2027.1.1+4', released: '2027-01-01', published: '2027-01-01',
+    slug: 'grid-wait-for-actions',
+    title: 'Decide when to wait for GitHub Actions',
+    summary: 'For a workflow triggered by a push, Vapor Grid uses past run times to decide whether to wait for GitHub Actions or run saved checks directly.',
+    detail: 'In the batch’s `actions` settings, give `workflow_ms` three to nine successful run times in milliseconds. If at least three runs lasted longer than the current one has so far, Grid uses those longer runs to estimate the wait. Preview a batch named `review` with `vapor-grid plan review`. The preview assumes a new run and never contacts GitHub.',
+    guide: '/docs/grid#checks', action: 'Save a check',
+  },
+  {
+    product: 'grid', version: '2027.1.1+2', released: '2027-01-01', published: '2027-01-01',
+    slug: 'grid-test-runners',
+    title: 'Match tests to compatible runners',
+    summary: 'Vapor Grid can split one test list across macOS and Linux without assigning a Mac test to Linux. Use version 2027.1.1+2 or later on every runner.',
+    detail: 'For `vapor-grid matrix 2`, list the Mac first and Linux second in `workers`. If a Mac-only test takes eight seconds, set its `ms` to `[8000, null]`. Keep that order in your workflow. If every position is `null`, Grid rejects the list before any test starts.',
+    guide: '/docs/grid#upgrade', action: 'Check your Grid version',
+  },
+  {
+    product: 'mac', version: '0.14.121', released: '2027-01-01', published: '2027-01-01',
+    slug: 'mac-sessions-fuel',
+    title: 'Open a Fuel chart from Sessions',
+    summary: 'Vapor for Mac adds Show Fuel to the private Sessions reader. To see the chart, you need a separate Fuel view approved for the same host.',
+    detail: 'Choose **Show Fuel**, then **Open Fuel view…** and select the file for that host. Use **Back to Sessions** to return to the table. Its columns are fixed, so a layout request in chat won’t change them.',
+    guide: '/trail#fuel', action: 'See what fuel measures',
+  },
+  {
+    product: 'grid', version: '2026.12.31', released: '2026-12-31', published: '2027-01-01',
+    slug: 'grid-parallel-checks',
+    title: 'Run saved checks in parallel',
+    summary: 'Group saved checks from one checkout into a Vapor Grid batch. Independent checks can run together while others wait for a prerequisite.',
+    detail: 'With two local slots, start a build and a linter together. Set `needs` on the tests so they wait for the build. Grid orders the checks but doesn’t copy build files between computers. On macOS, use 2027.1.1+3 or later if a check stalls after its prerequisite finishes.',
+    guide: '/docs/grid#checks', action: 'Save your first check',
+  },
+  {
+    product: 'browser', version: '0.18.1', released: '2026-12-31', published: '2027-01-01',
+    slug: 'browser-removed-login',
+    title: 'Find a profile after removing a login',
+    summary: 'After you remove a Vapor login, standalone Vapor Browser can hide its system profile. The saved site data stays on your Mac.',
+    detail: 'If no other login uses the profile, it disappears after its last tab closes. Add the same login ID again to find it under **System profiles**. If Browser can’t read the login list, it shows all saved profiles.',
+    guide: '/docs/vapor-browser#profiles', action: 'Choose a browser profile',
+  },
+  {
     product: 'browser', version: '0.17.0', released: '2026-12-31', published: '2026-12-31',
     slug: 'browser-profile-icons',
     title: 'Find a profile by its site icon',
