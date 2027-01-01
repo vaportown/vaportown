@@ -60,13 +60,15 @@ Vapor asks whether Cmd+J should bring you back from any pane. To jump to a sessi
 
 ### Connect from an iPhone, iPad, or another Mac {#remote}
 
+To reach the desktop app, use Rex on your other device. In Rex on iPhone or iPad, choose [Add Remote Host](https://www.superlogical.com/rex/docs/reference/ios-actions) if the computer isn’t listed. If you use Cloud Relay or Nearby sessions in the Vapor iOS app, [check your setup before switching](/docs/mac-app#switch).
+
 Keep the Mac or Linux server running Vapor awake. Follow the [Rex remote access guide](https://www.superlogical.com/rex/docs/linux/remote-access) to connect to it. Open the Vapor pane in Rex on your other device. You can [answer a request](#answers) there and return to the same session at your desk.
 
 The agents, files, and logins stay on the computer running Vapor. Starting Vapor on a second computer opens that computer’s own sessions.
 
 ## Start an agent {#prompt}
 
-For a subscription session, describe the work and press Enter. Above the prompt, Vapor shows the client, model, effort, and login with its remaining usage. The folder stands below:
+In the terminal, describe the work and press Enter to start a subscription session. In the [Mac overview](#mac), choose **Review prompt**. Above the prompt, Vapor shows the client, model, effort, and login with its remaining usage. The folder stands below:
 
 ```text
 Claude · Opus 5.6 · max  ann 62% ~2d
@@ -175,13 +177,15 @@ If you said yes to Cmd+J, it opens Vapor from any pane in Rex. To add it later, 
 
 ## Mac window and menu bar {#mac}
 
-[Download for Mac](https://vapor.town/#install) or [build from source](https://github.com/vaportown/vapor/blob/main/docs/mac-app.md#build-and-install). The app uses its own copy of Vapor. To run `vapor` from a shell, follow the [terminal instructions](#install).
+[Download for Mac](https://vapor.town/#install) or [build from source](https://github.com/vaportown/vapor/blob/main/docs/mac-app.md#build-and-install). The app uses its own copy of Vapor. If you use the menu bar companion or Cloud Relay, [check your setup first](/docs/mac-app#switch). To run `vapor` from a shell, follow the [terminal instructions](#install).
 
 The download uses Sparkle to update the app and its service together. In **More options**, choose **Check for updates…** or turn **Automatic updates** off.
 
-Click Vapor in the menu bar and start a draft. Choose **Open window** to finish it with the session details alongside. Choose **Menu bar** to move it back. Cmd+Return switches views and keeps your draft.
+Click Vapor in the menu bar to open the window, or Option-click for the smaller view. Cmd+Return switches views and keeps your draft. Press Cmd+Tab to switch back from another app.
 
-[Try both views in the tour](https://vapor.town/#mac-preview).
+In the overview, Return adds a line to the prompt. Choose **Review prompt** to check the text and destination before you [start a session](/docs/mac-app#session).
+
+[Compare both views in the terminal tour](https://vapor.town/#mac-preview).
 
 ## Answer an agent {#answers}
 

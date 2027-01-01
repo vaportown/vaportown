@@ -1,9 +1,9 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: MIT
 
-// The signed appcast and disk image move together. Keep the older app's feed separate.
-const version = '0.8.10';
-const build = 1;
+// Use one signed release for the website, the direct download and the desktop updater.
+const version = '0.8.28';
+const build = 2;
 const release = `https://github.com/vaportown/vapor/releases/download/desktop-v${version}-${build}`;
 export const macDownload = `${release}/Vapor-${version}-macos.dmg`;
 export const macAppcast = `${release}/appcast.xml`;

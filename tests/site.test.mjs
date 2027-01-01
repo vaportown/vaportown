@@ -12,7 +12,7 @@ import sharp from 'sharp';
 import { SaxesParser } from 'saxes';
 import { parseHostedBoards, previewField } from '../packages/contracts/src/hosted-field.ts';
 import { sampleBoard } from '../apps/site/figures/field-board.mjs';
-import { macDownload } from '../apps/site/mac-release.mjs';
+import { macAppcast, macDownload } from '../apps/site/mac-release.mjs';
 import { entries } from '../apps/site/changelog/entries.mjs';
 import { posts } from '../apps/site/blog/posts.mjs';
 import { elements, text as contents } from './support/html.ts';
@@ -686,7 +686,43 @@ test('each Mac download offers the disk image and system requirements', async ()
     assert.equal(elements(row, 'a').length, 1);
     assert.match(contents(row), /Apple silicon · macOS 15 or later/);
   }
+  const preview = elements(parse(home), 'header').find(node => attr(node, 'class') === 'mac-tools');
+  assert.ok(preview);
+  assert.ok(elements(preview, 'a').some(link => attr(link, 'href') === macDownload));
   assert.ok((await file('index.md')).includes('](' + macDownload + ')'));
+  assert.equal(new URL('appcast.xml', macDownload).href, macAppcast);
+});
+
+// spec[ref spec.describe.only-shipped]
+test('the Mac guides explain how to return to a draft and review it before starting', async () => {
+  for (const path of ['docs', 'docs/mac-app']) {
+    for (const guide of [text(html.get('/' + path)), await file(path + '.md')]) {
+      assert.match(guide, /Return adds a line/);
+      assert.match(guide, /Review prompt/);
+      assert.match(guide, /Cmd\+Tab/);
+    }
+  }
+  const mac = text(html.get('/docs/mac-app'));
+  assert.match(mac, /Review prompt.*Start session/);
+  assert.match(mac, /Review in terminal/);
+  for (const guide of [mac, await file('docs/mac-app.md')]) {
+    assert.match(guide, /town\.vapor\.app/);
+    assert.match(guide, /town\.vapor\.mac/);
+    assert.match(guide, /Open Vapor at login/);
+    assert.match(guide, /backup folder/);
+    assert.match(guide, /Keep your current app and service in place/);
+    assert.match(guide, /Nearby sessions/);
+    assert.match(guide, /desktop service doesn’t support Cloud Relay/);
+    assert.match(guide, /open the same pane in Rex/);
+    assert.match(guide, /Install update.*opens the update window/);
+    assert.match(guide, /switch notice links to this guide and leaves the companion in place/);
+    assert.ok(guide.indexOf('Keep your current app') < guide.indexOf('Open Vapor at login'));
+  }
+  assert.ok(elements(parse(html.get('/docs/mac-app')), 'h2').some(node => attr(node, 'id') === 'switch'));
+  assert.ok(html.get('/docs/mac-app').includes('href="/docs#remote"'));
+  assert.ok(html.get('/docs').includes('href="/docs/mac-app#switch"'));
+  assert.match(text(html.get('/docs')), /Add Remote Host/);
+  assert.doesNotMatch(mac, /Press Enter to start the session/);
 });
 
 test('Vapor pages and text downloads keep setup independent of release history', async () => {

@@ -330,13 +330,45 @@ describe("update check through the Worker", () => {
     assert.equal(latest.appcastUrl, undefined);
   });
 
-  it("gives Sparkle products an appcast URL and no manifest they lack", async () => {
+  it("directs the retired Mac companion to the switching guide without an install", async () => {
+    const feed = [{ name: "appcast.xml", download_count: 1 }];
+    const h = env(() => new Response(JSON.stringify([
+      release("desktop-switch", { assets: feed }),
+      release("ios-v0.14.122", { assets: [] }),
+      release("v0.14.121", { assets: feed }),
+    ])));
+    for (const channel of ["stable", "beta"]) {
+      const url = "product=vapor-mac&version=0.14.0&channel=" + channel;
+      const response = await check(url, h.env);
+      assert.equal(response.status, 200);
+      const body = await response.json() as Record<string, unknown>;
+      assert.equal(body.latest, null);
+      assert.equal(body.migrationUrl, "https://vapor.town/docs/mac-app#switch");
+      assert.equal(body.minSupported, null);
+      assert.deepEqual(body.blocked, []);
+      assert.equal(body.channel, channel);
+      assert.equal(h.up.calls.length, 0);
+    }
+    // Warm the shared repository cache. The notice and the internal beta
+    // must not appear as versions for a public iOS installation.
+    const ios = await (await check("product=vapor-ios&version=0.14.0", h.env)).json() as Record<string, unknown>;
+    const latest = ios.latest as Record<string, unknown>;
+    assert.equal(latest.version, "0.14.121");
+    assert.equal(latest.appcastUrl, undefined);
+    assert.equal(ios.minSupported, null);
+    assert.equal(ios.migrationUrl, undefined);
+    const cached = await (await check("product=vapor-mac&version=0.14.121", h.env)).json() as Record<string, unknown>;
+    assert.equal(cached.latest, null);
+    assert.equal(h.up.calls.length, 1);
+  });
+
+  it("keeps the Browser Sparkle appcast independent of the Mac companion", async () => {
     const h = env(() =>
       new Response(JSON.stringify([release("v0.14.3", { assets: [{ name: "appcast.xml", download_count: 1 }] })])),
     );
-    const mac = (await (await check("product=vapor-mac&version=0.14.0", h.env)).json()) as { latest: Record<string, unknown> };
-    assert.equal(mac.latest.manifestUrl, null);
-    assert.equal(mac.latest.appcastUrl, "https://github.com/vaportown/vapor-mac/releases/download/v0.14.3/appcast.xml");
+    const browser = (await (await check("product=vapor-browser&version=0.14.0", h.env)).json()) as { latest: Record<string, unknown> };
+    assert.equal(browser.latest.manifestUrl, null);
+    assert.equal(browser.latest.appcastUrl, "https://github.com/vaportown/vapor-browser/releases/download/v0.14.3/appcast.xml");
   });
 
   it("caps latest at a pin and never returns a blocked version", async () => {

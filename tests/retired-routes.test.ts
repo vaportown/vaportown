@@ -8,7 +8,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
-import { macAppcast } from "../apps/site/mac-release.mjs";
+import { macAppcast, macDownload } from "../apps/site/mac-release.mjs";
 import { WORKER_FIRST, retiredAnswer } from "../apps/web/src/server/retired-routes.ts";
 
 const origin = "https://vapor.town";
@@ -39,7 +39,7 @@ const APPROVED = new Set([
   "/", "/blog", "/blog.md", "/#install", "/docs", "/docs.md", "/pricing", "/privacy", "/browser", "/docs/mac-app",
   ...["install", "logins", "opencode", "sessions", "missions", "usage", "update", "remove"].map((id) => `/docs#${id}`),
   "https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh",
-  "https://github.com/vaportown/vapor-mac/releases/download/v0.14.114/Vapor-0.14.114-macos.dmg",
+  macDownload,
   "https://docs.google.com/presentation/d/15IfU0Yo7C-wUXgIh9WW4IImTUCrpU2bywcH2fizRC0k/edit?usp=sharing",
   ...["vapor/releases", "vapor-trail", "cumulus", "vapor-spec", "vlint", "vapor-forum"].map((repo) => `https://github.com/vaportown/${repo}`),
   "https://npc.ing", "https://npc.ing/earth",
@@ -51,7 +51,7 @@ const APPROVED = new Set([
 const IN_USE: Record<string, string> = {
   "/mac/appcast.xml": "302 " + macAppcast,
   "/install.sh": "302 https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh",
-  "/download/mac.dmg": "302 https://github.com/vaportown/vapor-mac/releases/download/v0.14.114/Vapor-0.14.114-macos.dmg",
+  "/download/mac.dmg": "302 " + macDownload,
   "/news": "308 /blog",
   "/news.md": "308 /blog.md",
   "/news.json": "410",
