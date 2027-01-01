@@ -17,6 +17,8 @@ You need:
 - [Rex](https://www.superlogical.com/rex/docs/installation) for the Vapor screen. On Linux it runs as a server, and you open it from Rex on another device.
 - A coding client. Use Claude Code, Codex, or Antigravity with a [subscription](#logins). For API or cloud access without a subscription, [check the source build](#connections) before installing. [OpenCode](#opencode) can use a local model.
 
+Already have Vapor in Applications or use it from your phone? [Check your Mac setup before installing](/docs/mac-app#switch). If Finder asks to replace Vapor, cancel and check which copy you have first.
+
 On Apple silicon with macOS 15 or later, [download Vapor for Mac](https://vapor.town/#install). Open the disk image, drag Vapor to Applications, and open it there. Choose **Install Rex** if prompted. Follow the same setup as in the terminal to choose a client, add a login, and start a session. The [Mac app](/docs/mac-app) includes the command line and service.
 
 The Mac app and terminal installer include [Vapor Field](/field#vapor) and [Vapor Trail](/trail#start). For shell commands, use the terminal installer below. The Homebrew formula for Vapor omits Trail. Install [Grid](/grid#install) separately on macOS, Linux, or Windows. [Browser](/browser#install) is a separate Mac app.

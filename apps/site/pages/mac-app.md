@@ -61,10 +61,57 @@ If the companion says “Vapor for Mac is available,” its **Install update** b
 
 ## Check the Vapor Browser command {#browser}
 
-<span id="export"></span>If you use `vapor-browser`, check its location in Terminal before moving `Vapor.app`. Moving the app can break a link to a command inside it.
+<span id="export"></span>Finish work in open tabs and save anything you need. Keep the app that owns those tabs until you’re done. The command and the [running Browser service](https://github.com/vaportown/vapor-browser#updates) can come from different copies.
+
+If you use `vapor-browser`, check the command in Terminal.
 
 ```sh
+command -v vapor-browser
 readlink "$(command -v vapor-browser)"
 ```
 
-If the path includes `Vapor.app`, [install Vapor Browser separately](/browser#install) before moving the app.
+Continue below only if the first line shows `.local/bin/vapor-browser` in your home folder and the second points inside `/Applications/Vapor.app`. Leave any custom command alone. If a service, plug-in or custom command still relies on the companion, keep it in place.
+
+### Connect the command to standalone Browser
+
+[Download Vapor Browser](/browser#install) and put `VaporBrowser.app` in Applications. If it’s already there, use that copy. Open it in Finder. Check that this command prints a version before going on.
+
+```sh
+/Applications/VaporBrowser.app/Contents/MacOS/vapor-browser --version
+```
+
+Installing the app leaves the command unchanged. This step saves the companion’s link as `vapor-browser.companion` beside it and creates a link to the standalone app. It stops if the paths differ or a backup already exists.
+
+```sh
+(
+  apps=/Applications
+  exe=VaporBrowser.app/Contents/MacOS/vapor-browser
+  old="$apps/Vapor.app/Contents/Helpers/$exe"
+  new="$apps/$exe"
+  link="$HOME/.local/bin/vapor-browser"
+  saved="$link.companion"
+  if [ "$(command -v vapor-browser)" = "$link" ] &&
+     [ -L "$link" ] && [ "$(readlink "$link")" = "$old" ] &&
+     [ -f "$new" ] && [ -x "$new" ] &&
+     [ ! -L "$apps/VaporBrowser.app" ] &&
+     [ ! "$new" -ef "$old" ] &&
+     [ ! -e "$saved" ] && [ ! -L "$saved" ]; then
+    mv -n "$link" "$saved" || exit 1
+    if ! ln -s "$new" "$link"; then
+      mv -n "$saved" "$link"
+      exit 1
+    fi
+  else
+    echo "No change. Check the paths and backup."
+  fi
+)
+```
+
+Open a new Terminal window and check again.
+
+```sh
+readlink "$(command -v vapor-browser)"
+vapor-browser --version
+```
+
+[Return to the switching steps](#switch) only when the path starts with `/Applications/VaporBrowser.app/` and the command prints a version. Otherwise leave the companion where it is.
