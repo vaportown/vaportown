@@ -187,9 +187,9 @@
   },
   "site.changelog": {
     "assessment": "supported",
-    "date": "2026-12-31",
-    "evidence": "Compared all 27 notes with published tags, UTC dates and downloads. Verified standalone Browser 0.17.0 profile icons and the 0.16.8 change to empty text in browser_type. Tested Trail 0.6.25 with a simulated macOS scheduler, including a failed reload and retry. Checked the shared index warning, filters, permalinks, metadata, both Markdown formats, RSS and sitemap.",
-    "fingerprint": "b8ce2cc7c6443f281ef6c3c4cacf4053c1908d0be601c37d12e7bc187e91ebc4"
+    "date": "2027-01-01",
+    "evidence": "Matched all 32 notes to public downloads, tags and UTC dates. Tested Grid batches, runner exclusions and GitHub Actions wait estimates with released Mac binaries and synthetic jobs. Verified Show Fuel and the separate host approval in Vapor for Mac 0.14.121. Checked the standalone Browser 0.18.1 profile filter with synthetic logins. Verified phone and desktop filters, release pages, metadata, Markdown, RSS and sitemap.",
+    "fingerprint": "dee83828ffeceb81ea8bac77452eccb3ee26e10fe9e35bb52925430b9531ad8d"
   },
   "site.field-history": {
     "assessment": "supported",
