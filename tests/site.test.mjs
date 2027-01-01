@@ -535,22 +535,26 @@ test('the guide distinguishes quota, working agents, and fuel in every edition',
   };
   for (const copy of sections('Sessions')) {
     assert.match(copy, /Ctrl\+R.*Rex/);
-    assert.match(copy, /Activity.*seven days.*helpers/);
+    assert.match(copy, /Activity.*Log.*narrow pane.*seven days.*helpers/);
     assert.match(copy, /one US cent at reference API prices/);
     assert.match(copy, /solid line.*login switch.*dotted line.*needed you/);
+    assert.match(copy, /saved connection.*no fuel chart/);
   }
   for (const copy of sections('Missions')) {
     assert.match(copy, /source build.*Enter.*daily fuel.*Open chat/);
     assert.match(copy, /0\.8\.14 release.*Enter opens the chat/);
-    assert.match(copy, /80%.*fuel limit/);
+    assert.match(copy, /80%.*fuel limit.*working mission/);
   }
   for (const copy of sections('Usage')) {
+    assert.match(copy, /Antigravity 87% left.*primary allowance.*separate Claude limits/);
     assert.match(copy, /Agents.*mission workers.*subagents/);
     assert.match(copy, /Sessions may pause.*first usable login/);
     assert.match(copy, /80% left, limit in 30m.*five-hour limit/);
     assert.match(copy, /5h 35% left.*five-hour allowance/);
     assert.match(copy, /at limit.*login can’t take work.*meter still shows room/);
-    assert.match(copy, /three hours.*last hour/);
+    assert.match(copy, /Below 92 columns.*daily token count.*Esc closes the list/);
+    assert.match(copy, /three hours.*can give the last hour more weight/);
+    assert.match(copy, /skips this adjustment for Antigravity logins with separate Claude limits/);
   }
 });
 

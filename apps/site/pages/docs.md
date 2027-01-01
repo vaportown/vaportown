@@ -213,9 +213,9 @@ Tap a live session or press Enter to read and reply. Esc takes you back. Ctrl+R 
 
 In the [source build](https://github.com/vaportown/vapor#read-the-screen), sessions that need you come first. Titles and updates get up to two lines each. Open a card for the login, model, and effort. Details fill panes under 92 columns, replace the lists at 92 to 218 columns, and sit beside them at 219 or more.
 
-Find the [fuel](#trail) chart below the latest exchange or in **Activity**. It covers up to seven days. Each bar shows what the session and its helpers used in that interval. One fuel is one US cent at reference API prices. A solid line marks a login switch. A dotted line marks a request that needed you.
+Find the [fuel](#trail) chart below the latest exchange or in **Activity** (**Log** in a narrow pane). It covers up to seven days. Each bar shows what the session and its helpers used in that interval. One fuel is one US cent at reference API prices. A solid line marks a login switch. A dotted line marks a request that needed you.
 
-“At least” means the total may be incomplete. OpenCode has no fuel readings.
+“At least” means the total may be incomplete. OpenCode has no fuel readings. Sessions using a [saved connection](#connections) have no fuel chart.
 
 In the [0.8.14 release](https://github.com/vaportown/vapor/releases/tag/v0.8.14), Tab filters by status. Shift+Tab switches between Rex tab order and latest update. Right shows chapters. At 92 columns or more, a preview opens on the right.
 
@@ -349,7 +349,7 @@ A chat opens, and a manager takes over. It picks models, starts sessions, and ch
 
 A mission’s questions join the others under your prompt, and the rest of its work goes on while you decide.
 
-In the [source build](https://github.com/vaportown/vapor/blob/main/docs/missions.md#see-what-a-mission-used), tap a mission or press Enter for its brief, workers, log, and daily [fuel](#trail) use. Today is on the right. Lines mark login switches and requests that needed you. Choose **Open chat** to talk to the manager. At 80% of a mission’s fuel limit, its card shows the percentage used.
+In the [source build](https://github.com/vaportown/vapor/blob/main/docs/missions.md#see-what-a-mission-used), tap a mission or press Enter for its brief, workers, log, and daily [fuel](#trail) use. Today is on the right. Lines mark login switches and requests that needed you. Choose **Open chat** to talk to the manager. At 80% of its fuel limit, a working mission shows the percentage used on its card.
 
 In the [0.8.14 release](https://github.com/vaportown/vapor/releases/tag/v0.8.14), Enter opens the chat. Press Right for details.
 
@@ -488,9 +488,9 @@ For a health check that should run whenever a login has room, omit the fuel sett
 
 ## Usage {#usage}
 
-In the [source build](https://github.com/vaportown/vapor#read-the-screen), **Antigravity 87% left** means those logins have used 13% of their quota. They can still be busy.
+In the [source build](https://github.com/vaportown/vapor#read-the-screen), **Antigravity 87% left** means those logins have used about 13% of their primary allowance. They can still be busy. Open a login to see separate Claude limits when Antigravity reports them.
 
-The **Agents** column counts who’s working on each login on this computer. It includes mission workers, managers during calls, and subagents the client reports. One [session](#sessions) with two helpers can show three working agents. An idle session can have none.
+The **Agents** column counts who’s working on each login on this computer, including mission workers, managers during calls, and subagents the client reports. One [session](#sessions) with two helpers can count as three. An idle session can count as zero.
 
 **Sessions may pause Sun 12am–1am** means sessions may run out of [logins they can use](#limits) at midnight. Work can resume around 1am when the first usable login has room. The curve shows the quota left across clients. A later rise means more quota becomes available.
 
@@ -504,9 +504,9 @@ The **Agents** column counts who’s working on each login on this computer. It 
 | resets Mon | The allowance should last until Monday’s reset. |
 | 40% expires Mon 1pm | Vapor expects 40% of a full week’s quota to go unused. |
 
-Select a login for its full name and open sessions. “Next up” marks the next login, usually the one that resets first.
+Below 92 columns, tap the chart or the daily token count to see logins. Esc closes the list. Select a login for its full name and open sessions. “Next up” marks the next login, usually the one that resets first.
 
-**Rate** averages hourly use over three hours. With continuous readings, the forecast gives the last hour more weight when usage and agent counts rise or fall together. For later days, Vapor uses up to two days of readings.
+**Rate** averages hourly use over three hours. With continuous readings, Vapor can give the last hour more weight when usage and agent counts rise or fall together. It skips this adjustment for Antigravity logins with separate Claude limits. For later days, Vapor uses up to two days of readings.
 
 On older screens, **Codex ~Sat 11am** estimates when Codex may hit a limit. **At its own pace** uses one login’s recent rate. **Quota · 3 clients** combines three clients’ allowances. **Login back** estimates when work can resume. **Refill** marks a later rise in quota.
 
