@@ -262,14 +262,14 @@ ${frames.css}`;
 // [approvals.judge] [approvals.person] Permission controls accompany the Rex request.
 export default {
   path: '/',
-  title: 'Vapor: Claude Code, Codex, Antigravity, and OpenCode',
-  description: 'Run Claude Code, Codex, Antigravity, and OpenCode from one Rex screen. Answer agents, track subscriptions, and keep work going across limits.',
+  title: 'Vapor | Claude Code, Codex, Antigravity, Grok Build, and OpenCode',
+  description: 'Run Claude Code, Codex, Antigravity, Grok Build, and OpenCode from one Rex screen. Answer agents, track subscriptions, and keep work going across limits.',
   full: true,
   script: '/ripple/ripple.js',
   facts: [PUBLISHER, WEBSITE],
   markdown: `# Run coding agents from one prompt
 
-Start Claude Code, Codex, Antigravity, or OpenCode in [Rex](https://www.superlogical.com/rex). Vapor shows which sessions need an answer and how much usage is left.
+Start Claude Code, Codex, Antigravity, [Grok Build](/docs#grok), or OpenCode in [Rex](https://www.superlogical.com/rex). Vapor shows which sessions need an answer and how much usage is left.
 
 ${access} [${connectionLink}](/docs#connections).
 
@@ -307,7 +307,7 @@ ${products.map(({ name, purpose, path, guide }) => `- [${name}](${path}) · ${pu
   styles,
   body: `<section class="open" data-ripple><div class="page">
 <div class="two"><div><h1>Run coding agents from one prompt</h1>
-<p class="sub">Start Claude Code, Codex, Antigravity, or <a href="/docs#opencode">OpenCode</a> in <a href="https://www.superlogical.com/rex">Rex</a>. Answer requests on Mac or iPhone and track usage.</p>
+<p class="sub">Start Claude Code, Codex, Antigravity, <a href="/docs#grok">Grok Build</a>, or <a href="/docs#opencode">OpenCode</a> in <a href="https://www.superlogical.com/rex">Rex</a>. Answer requests on Mac or iPhone and track usage.</p>
 <p class="sub">${access} <a href="/docs#connections">${connectionLink}</a>.</p></div>
 <div class="get" id="install" role="group" aria-label="Install and open Vapor">
 ${download}

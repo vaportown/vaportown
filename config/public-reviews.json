@@ -215,11 +215,23 @@
     "evidence": "Verified pricing at 320 and 1280 pixels. The billing tests returned no plans and rejected both checkout routes even with prices configured. The built Worker returned 410 for checkout. The sync and shared space tests passed without a paid plan.",
     "fingerprint": "48f3dc1483fe427ffbab1e363376dc4f04a7e280183711904886658221ec9a7e"
   },
+  "site.grok-login": {
+    "assessment": "supported",
+    "date": "2027-01-02",
+    "evidence": "Vapor ee419478 and source build 8b5ede83. Compared the download’s beta requirement with direct model and effort selection, profile isolation, and the pay-as-you-go check. Verified the unified CLI login choices. Tested 65 catalog permutations, stale access, billing refusal, and new sessions against isolated clients. Confirmed the setup links, commands, and billing recovery in HTML, Markdown, and the full agent reference. No live prompt was sent.",
+    "fingerprint": "fa0e37ddf258ea53c2873b57b8b681cf7ca23d28b7570e490c7eb7dd4b635f28"
+  },
+  "site.grok-trail": {
+    "assessment": "supported",
+    "date": "2027-01-02",
+    "evidence": "Trail 0.6.27 at 57b29238. Vapor ee419478 reported Trail 0.6.24. The source build 1caf8a6d bundled the published 0.6.27 executable byte for byte. Used vapor trail with that bundle and trail with the standalone download. For Grok 4.7 and 5 Beta, both found one exchange and returned the same badge, call counts, and fuel with discovery and with an explicit folder. In disposable homes, ran the standalone sync with missing usage and again with a receipt, repeated the sync, tested a Vapor login with no default Grok folder, listed the exchange, and generated the Markdown. A tiny Grok 4.7 call and an unpriced Grok 5 Beta call both sent spend=0.00 and h=grok. Verified the $200 default, the priced subtotal, the SVG text, and its accessible name with Grok alone and in mixed results. The browser ran setup and opened badges at 320 to 1440 pixels. The direct link fit the viewport and the image retained its intrinsic 520 by 148 size.",
+    "fingerprint": "573721df65f4279a3d3171d89ce2cf57eb9b82385004ea95a66a524047e2f1e2"
+  },
   "site.local-connections": {
     "assessment": "supported",
-    "date": "2026-12-28",
-    "evidence": "Compared Vapor 4851f313c with the setup steps, skill, and six built files. Setup tests covered validation and cancellation before saving. Folder and policy tests covered required and missing connections, allowed one-session choices, and changed or removed defaults. Home tests checked payer confirmation in both directions and cancellation without sending. A mock Codex terminal used the saved subscription model once with a paid connection saved. Confirmed the preview and agent JSON with disposable logins. No live provider was used.",
-    "fingerprint": "d665deca0be67fbc2a22acc72606a46bd2a614150d94dcaf3e94496711e5fab8"
+    "date": "2027-01-02",
+    "evidence": "Compared the installation list with the pinned connection rules at 4851f313. Adding Grok Build to the subscription choices leaves the connection instructions and policy examples intact. With isolated profiles on ee419478 and source build 8b5ede83, ran connections list and connections here in text and JSON. The workspace suite covered the policy, setup, cancellation, and folder cases. Verified the Home and setup links, connection defaults, and agent text in the built HTML, Markdown, and full reference.",
+    "fingerprint": "649ca7f7239ce84e502f3e1930543d9967d3b0eecca22676b9f79317a0ae13e5"
   },
   "site.mission-plans": {
     "assessment": "supported",
@@ -235,8 +247,8 @@
   },
   "site.opencode-models": {
     "assessment": "supported",
-    "date": "2026-12-31",
-    "evidence": "In disposable homes, vapor opencode status listed 11 suggestions offline on Vapor 0.8.14 (08607094) and 7 on prerelease 0.8.26 (37dd2418). In both releases, vapor opencode models requested OpenRouter sign-in. Verified the local requirements, payment hold, and Muse approval against the stable source. Checked both aicharts links and the commands in built HTML, Markdown, and llms-full.txt. Read the page at 320, 768, and 1280 pixels with scripts on and off.",
+    "date": "2027-01-02",
+    "evidence": "The client table adds a linked Grok row beside the OpenCode entry. Compared the OpenCode row and setup with the pinned source at 08607094. On ee419478 and source build 8b5ede83, fresh local profiles each listed seven suggestions offline. Both required sign-in for opencode models. Verified the tool requirement, 16,384-token minimum, cost and approval text, and both AI Charts destinations in HTML, Markdown, and the full reference.",
     "fingerprint": "24d65d2e7fd47a4bc4a7b1bc924e54d4a1c9c1e606cfe713fafae58737eccd73"
   },
   "site.session-monitors": {

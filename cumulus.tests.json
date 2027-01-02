@@ -3170,6 +3170,353 @@
       "expect": [],
       "kind": "document"
     },
+    "site.grok-download": {
+      "repository": "vapor-grok",
+      "path": "crates/vapor-providers/src/grok.rs",
+      "before": "id.strip_suffix(\" (default)\").unwrap_or(id) == GROK_5_BETA",
+      "after": "id.starts_with(\"grok-\")",
+      "expect": [
+        "site.grok-login"
+      ],
+      "expectBroken": [
+        "site.grok-login"
+      ]
+    },
+    "site.grok-download-control": {
+      "repository": "vapor-grok",
+      "path": "crates/vapor-providers/src/grok.rs",
+      "before": "An unauthenticated CLI can list",
+      "after": "A signed-out CLI can list",
+      "expect": []
+    },
+    "site.grok-order": {
+      "repository": "vapor-grok-source",
+      "path": "crates/vapor-core/src/mission_routing.rs",
+      "before": "    FourSeven,\n    FiveBeta,",
+      "after": "    FiveBeta,\n    FourSeven,",
+      "expect": [
+        "site.grok-login"
+      ]
+    },
+    "site.grok-overage": {
+      "repository": "vapor-grok-source",
+      "path": "crates/vapor-providers/src/grok.rs",
+      "before": "\"disabled\" => None,",
+      "after": "\"disabled\" | \"unlimited\" => None,",
+      "expect": [
+        "site.grok-login"
+      ]
+    },
+    "site.grok-overage-control": {
+      "repository": "vapor-grok-source",
+      "path": "crates/vapor-providers/src/grok.rs",
+      "before": "A timeout, incomplete reply, or absent meter",
+      "after": "A timeout or missing meter",
+      "expect": []
+    },
+    "site.grok-setup-assertion": {
+      "path": "tests/site.test.mjs",
+      "before": "assert.match(rendered, /Read again/);",
+      "after": "assert.match(rendered, /Refresh/);",
+      "expect": [
+        "site.grok-login"
+      ],
+      "expectBroken": [
+        "site.grok-login"
+      ]
+    },
+    "site.grok-bundle": {
+      "repository": "vapor-grok",
+      "path": "scripts/stage-trail.sh",
+      "before": "version=0.6.24",
+      "after": "version=0.6.27",
+      "expect": [
+        "site.grok-trail"
+      ],
+      "expectBroken": [
+        "site.grok-trail"
+      ]
+    },
+    "site.grok-bundle-control": {
+      "repository": "vapor-grok",
+      "path": "scripts/stage-trail.sh",
+      "before": "target=${2:-}",
+      "after": "target=${2:-native}",
+      "expect": []
+    },
+    "site.grok-profile-folder": {
+      "repository": "trail-grok",
+      "path": "src/index.rs",
+      "before": "roots.push((\"grok\", profile.join(\"agent-host/sessions\")));",
+      "after": "roots.push((\"grok\", profile.join(\"sessions\")));",
+      "expect": [
+        "site.grok-trail"
+      ],
+      "expectBroken": [
+        "site.grok-trail"
+      ]
+    },
+    "site.grok-folder-list": {
+      "repository": "vapor-grok",
+      "path": "crates/vapor/src/command.rs",
+      "before": "acc.config_dir.as_deref().unwrap_or(\"-\")",
+      "after": "\"-\"",
+      "expect": [
+        "site.grok-trail"
+      ],
+      "expectBroken": [
+        "site.grok-trail"
+      ]
+    },
+    "site.grok-discovery": {
+      "path": "apps/site/pages/trail-guide.md",
+      "before": "Run the default sync to include Grok logins you added in Vapor.",
+      "after": "The default sync skips Vapor logins.",
+      "expect": [
+        "site.grok-trail"
+      ],
+      "kind": "document"
+    },
+    "site.grok-folder": {
+      "repository": "trail-grok",
+      "path": "src/index.rs",
+      "before": "roots.push((\"grok\", home.join(\".grok/agent-host/sessions\")));",
+      "after": "roots.push((\"grok\", home.join(\".grok/sessions\")));",
+      "expect": [
+        "site.grok-trail"
+      ],
+      "expectBroken": [
+        "site.grok-trail"
+      ]
+    },
+    "site.grok-fee": {
+      "repository": "trail-grok",
+      "path": "src/cli.rs",
+      "before": ".arg(opt(\"fee\").value_parser(finite_number).default_value(\"200\"))",
+      "after": ".arg(opt(\"fee\").value_parser(finite_number).default_value(\"100\"))",
+      "expect": [
+        "site.grok-trail"
+      ],
+      "expectBroken": [
+        "site.grok-trail"
+      ]
+    },
+    "site.grok-cost": {
+      "repository": "trail-grok",
+      "path": "src/badge.rs",
+      "before": "let priced_fuel = report.get(\"priced_fuel\").and_then(Value::as_f64).unwrap_or(0.0);",
+      "after": "let priced_fuel = report.get(\"fuel\").and_then(Value::as_f64).unwrap_or(0.0);",
+      "expect": [
+        "site.grok-trail"
+      ],
+      "expectBroken": [
+        "site.grok-trail"
+      ]
+    },
+    "site.grok-subtotal": {
+      "path": "apps/site/pages/trail-guide.md",
+      "before": "The badge adds up priced calls.",
+      "after": "The badge includes every call.",
+      "expect": [
+        "site.grok-trail"
+      ],
+      "kind": "document"
+    },
+    "site.grok-source-bundle": {
+      "repository": "vapor-grok-source",
+      "path": "scripts/stage-trail.sh",
+      "before": "version=0.6.27",
+      "after": "version=0.6.24",
+      "expect": [
+        "site.grok-trail"
+      ],
+      "expectBroken": [
+        "site.grok-trail"
+      ]
+    },
+    "site.grok-source-bundle-control": {
+      "repository": "vapor-grok-source",
+      "path": "scripts/stage-trail.sh",
+      "before": "target=${2:-}",
+      "after": "target=${2:-native}",
+      "expect": []
+    },
+    "site.grok-bundled-version": {
+      "path": "apps/site/pages/trail-guide.md",
+      "before": "If Vapor reports **0.6.27 or later**",
+      "after": "If Vapor reports **0.6.24 or later**",
+      "expect": [
+        "site.grok-trail"
+      ],
+      "kind": "document"
+    },
+    "site.grok-standalone-fuel": {
+      "path": "apps/site/pages/trail-guide.md",
+      "before": "For standalone Trail, run `trail fuel --exchange EXCHANGE_ID`",
+      "after": "For standalone Trail, run `vapor trail fuel --exchange EXCHANGE_ID`",
+      "expect": [
+        "site.grok-trail"
+      ],
+      "kind": "document"
+    },
+    "site.grok-agent-control": {
+      "path": "apps/site/pages/trail-guide.md",
+      "before": "Check for vapor trail or the standalone trail on this machine.",
+      "after": "Look for vapor trail or the standalone trail on this machine.",
+      "expect": [],
+      "kind": "document"
+    },
+    "site.grok-standalone": {
+      "path": "apps/site/pages/trail-guide.md",
+      "before": "standalone Trail 0.6.27",
+      "after": "standalone Trail 0.6.24",
+      "expect": [
+        "site.grok-trail"
+      ],
+      "kind": "document"
+    },
+    "site.grok-badge-url": {
+      "repository": "trail-grok",
+      "path": "src/badge.rs",
+      "before": "let mut harnesses: Vec<_> = [\"claude\", \"codex\", \"agy\", \"grok\"]",
+      "after": "let mut harnesses: Vec<_> = [\"claude\", \"codex\", \"agy\"]",
+      "expect": [
+        "site.grok-trail"
+      ],
+      "expectBroken": [
+        "site.grok-trail"
+      ]
+    },
+    "site.grok-badge-url-control": {
+      "repository": "trail-grok",
+      "path": "src/badge.rs",
+      "before": "let theme_qs = if args.theme == \"paper\"",
+      "after": "let theme_qs = if args.theme == \"white\"",
+      "expect": []
+    },
+    "site.grok-binary": {
+      "path": "apps/web/src/data/harnesses.ts",
+      "before": "binary: \"grok\",",
+      "after": "binary: \"agent\",",
+      "expect": [
+        "site.grok-trail"
+      ]
+    },
+    "site.grok-binary-control": {
+      "path": "apps/web/src/data/harnesses.ts",
+      "before": "shape: \"triangle\",",
+      "after": "shape: \"circle\",",
+      "expect": []
+    },
+    "site.grok-badge-parser": {
+      "path": "apps/web/src/server/trail-badge.ts",
+      "before": "harnesses: picked.length > 0 ? picked : DEFAULT_HARNESSES,",
+      "after": "harnesses: DEFAULT_HARNESSES,",
+      "expect": [
+        "site.grok-trail"
+      ],
+      "expectBroken": [
+        "site.grok-trail"
+      ]
+    },
+    "site.grok-badge-parser-control": {
+      "path": "apps/web/src/server/trail-badge.ts",
+      "before": "if (amount >= 10_000)",
+      "after": "if (amount >= 1_000)",
+      "expect": []
+    },
+    "site.grok-badge-assertion": {
+      "path": "tests/pbt/seo-metadata-pbt.test.ts",
+      "before": "assert.doesNotMatch(svg, /Claude Code|Codex|Antigravity/);",
+      "after": "assert.match(svg, /Codex/);",
+      "expect": [
+        "site.grok-trail"
+      ],
+      "expectBroken": [
+        "site.grok-trail"
+      ]
+    },
+    "site.grok-guide-assertion": {
+      "path": "tests/site.test.mjs",
+      "before": "assert.match(standalone, /trail badge --markdown/);",
+      "after": "assert.match(rendered, /trail list/);",
+      "expect": [
+        "site.grok-trail"
+      ],
+      "expectBroken": [
+        "site.grok-trail"
+      ]
+    },
+    "site.grok-picker": {
+      "path": "apps/site/pages/docs.md",
+      "before": "| Grok Build | [Grok](#grok) |",
+      "after": "| Grok Build | Grok 4.7 only |",
+      "expect": [
+        "site.grok-login",
+        "site.opencode-models"
+      ],
+      "kind": "document"
+    },
+    "site.grok-requirements": {
+      "path": "apps/site/pages/docs.md",
+      "before": "or [Grok Build](#grok) with a [subscription]",
+      "after": "or Grok Build with an API key",
+      "expect": [
+        "site.grok-login",
+        "site.local-connections"
+      ],
+      "kind": "document"
+    },
+    "site.grok-sign-in": {
+      "path": "apps/site/pages/docs.md",
+      "before": "Choose **Sign in with Grok** for a Grok subscription",
+      "after": "Choose **Sign in with Grok Build** for a Grok subscription",
+      "expect": [
+        "site.grok-login"
+      ],
+      "kind": "document"
+    },
+    "site.grok-billing": {
+      "path": "apps/site/pages/docs.md",
+      "before": "or pay-as-you-go is on",
+      "after": "or pay-as-you-go is off",
+      "expect": [
+        "site.grok-login"
+      ],
+      "kind": "document"
+    },
+    "site.grok-login-control": {
+      "path": "apps/site/pages/docs.md",
+      "before": "## Logins {#logins}",
+      "after": "## Add a login {#logins}",
+      "expect": [],
+      "kind": "document"
+    },
+    "site.grok-history": {
+      "path": "apps/site/pages/trail-guide.md",
+      "before": "trail sync --grok",
+      "after": "trail sync --codex",
+      "expect": [
+        "site.grok-trail"
+      ],
+      "kind": "document"
+    },
+    "site.grok-badge-text": {
+      "path": "apps/site/pages/trail-guide.md",
+      "before": "`h=grok` shows **Grok Build**",
+      "after": "`h=grok` shows **Codex**",
+      "expect": [
+        "site.grok-trail"
+      ],
+      "kind": "document"
+    },
+    "site.grok-guide-control": {
+      "path": "apps/site/pages/trail-guide.md",
+      "before": "## Find an exchange {#list}",
+      "after": "## List exchanges {#list}",
+      "expect": [],
+      "kind": "document"
+    },
     "site.opencode-offline": {
       "repository": "vapor-work",
       "path": "crates/vapor/src/command/opencode/assist.rs",

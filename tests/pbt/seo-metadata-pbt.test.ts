@@ -123,6 +123,40 @@ describe("what search engines and agents read", () => {
     }
   });
 
+  // spec[verify naming.harness.sense]
+  it("shows the single client named by a Trail 0.6.27 Grok badge", async () => {
+    const url = "https://vapor.town/api/trail/badge.svg?spend=0.00&fee=200&cache=28.6&window=30d&h=grok";
+    const env = { ASSETS: { async fetch(): Promise<Response> { throw new Error("unexpected asset"); } } };
+    const badge = (method: string) => worker.fetch(new Request(url, { method }), env);
+    const get = await badge("GET");
+    assert.equal(get.status, 200);
+    const svg = await get.text();
+    assert.match(svg, />Grok Build<\/text>/);
+    assert.match(svg, /aria-label="[^"]*Grok Build[^"]*API value for priced calls/);
+    assert.match(svg, />API VALUE · PRICED CALLS<\/text>/);
+    assert.doesNotMatch(svg, /Claude Code|Codex|Antigravity/);
+    const head = await badge("HEAD");
+    assert.equal(head.status, 200);
+    assert.equal(head.headers.get("content-type"), get.headers.get("content-type"));
+    assert.equal(await head.text(), "");
+    assert.equal((await badge("POST")).status, 405);
+  });
+
+  it("lists each named Trail client once, in receipt order, and keeps the default for old badges", async () => {
+    const names = { claude: "Claude Code", codex: "Codex", agy: "Antigravity", grok: "Grok Build" };
+    const ids = ["claude", "codex", "agy", "grok"] as const;
+    await fc.assert(fc.asyncProperty(fc.array(fc.constantFrom(...ids), { maxLength: 14 }), async tokens => {
+      const labels = [...new Set(tokens)].map(id => names[id]);
+      const expected = labels.length ? labels.join(" · ") : "Claude Code · Codex · Antigravity";
+      const h = ["<ScRiPt>", "opencode", ...tokens.map(id => ` ${id.toUpperCase()} `), "constructor"].join(",");
+      const qs = new URLSearchParams({ h });
+      const res = handleTrailBadgeRequest(new Request(`https://vapor.town/api/trail/badge.svg?${qs}`));
+      const svg = await res.text();
+      assert.ok(svg.includes(`>${expected}</text>`), expected);
+      assert.doesNotMatch(svg, /<script\b|opencode|constructor/i);
+    }));
+  });
+
   it("renders valid, injection-safe SVG scorecards across arbitrary query strings", async () => {
     await fc.assert(
       fc.asyncProperty(

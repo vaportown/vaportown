@@ -15,7 +15,7 @@ You need:
 
 - A Mac with Apple silicon, or Linux on x86-64 or ARM64.
 - [Rex](https://www.superlogical.com/rex/docs/installation) for the Vapor screen. On Linux it runs as a server, and you open it from Rex on another device.
-- A coding client. Use Claude Code, Codex, or Antigravity with a [subscription](#logins). For API or cloud access without a subscription, [check the source build](#connections) before installing. [OpenCode](#opencode) can use a local model.
+- A coding client. Use Claude Code, Codex, Antigravity, or [Grok Build](#grok) with a [subscription](#logins). For API or cloud access without a subscription, [check the source build](#connections) before installing. [OpenCode](#opencode) can use a local model.
 
 Already have Vapor in Applications or use it from your phone? [Check your Mac setup before installing](/docs/mac-app#switch). If Finder asks to replace Vapor, cancel and check which copy you have first.
 
@@ -46,7 +46,7 @@ The [homepage command](https://vapor.town/#install) installs Vapor and opens set
 
 2. For [OpenCode](#opencode), run `vapor opencode` and skip the login steps below. If the installer printed a path to Vapor, add `opencode` after that path.
 
-   For Claude Code, Codex, or Antigravity, run the installer’s last command in your project. This works when your shell finds the new copy.
+   For a subscription, run the installer’s last command in your project. This works when your shell finds the new copy.
 
    ```sh
    vapor
@@ -112,6 +112,7 @@ A `/` at the start of the prompt lists commands: `/model`, `/effort`, `/mission`
 | Claude Code | Opus, Sonnet, Fable |
 | Codex | Astra, Sol, Terra |
 | Antigravity | Neon, Carbon, Helium |
+| Grok Build | [Grok](#grok) |
 | OpenCode | [Local models or paid OpenRouter models](#opencode) |
 
 If only an older release of your chosen model or a lower effort has room, Vapor starts that and says so. If the model is used up, the heading says when it returns and Enter starts nothing. For a default at its limit, Home can offer an equal model and explain why, unless `switch-logins` is off.
@@ -539,6 +540,8 @@ vapor trail fuel
 
 One [fuel](/trail#fuel) is one US cent at the reference API price. Check how many calls have a price. If the report prices one of two calls, the total covers that one call. For the time left before your login runs out, use [Usage](#usage).
 
+For Grok Build, [check your Trail version](/docs/trail#grok).
+
 ## What Vapor does by itself {#automatic}
 
 Setup waits for you to press Enter on “Keep these” before starting summaries or the [Shepherd mission](#shepherd). To change a choice, press F4 on Home, open Settings under Usage, or name the setting in your own terminal.
@@ -595,7 +598,7 @@ A session in plan mode or a read-only sandbox stays there on every login and cli
 
 ## Logins {#logins}
 
-A login is one subscription set up on this computer. Commands call it a harness. To add another one for Claude Code, Codex, or Antigravity, name the client:
+A login is one subscription set up on this computer. Commands call it a harness. To add another login, name the client.
 
 ```sh
 vapor harness login claude
@@ -616,6 +619,32 @@ For a Claude Code subscription session, your login pays even if your shell has `
 | `vapor harness rm <id>` | Take a login out of Vapor. Its files stay. |
 
 You can do the same on the screen: press Enter on a login in the usage list. Signing in to one subscription twice adds no usage.
+
+### Sign in to Grok Build {#grok}
+
+If Vapor says your login doesn’t list Grok 5 Beta, you may have the [release that requires beta access](https://github.com/vaportown/vapor/releases/tag/v0.8.28). For [Grok 4.7](https://docs.grok.com/build/agents-window/help/models-and-usage/grok-4-7), [build the CLI and service from source](https://github.com/vaportown/vapor#build-from-source). In that build, choose **Grok** once. Vapor starts new sessions on 4.7 when available and switches to [Grok 5 Beta](https://docs.grok.com/build/agents-window/models/grok-5-beta) when the login lists it.
+
+Check for the [unified Grok Build CLI](https://docs.grok.com/build/whats-new).
+
+```sh
+grok --version
+```
+
+Look for `grok 2.` and `[unified]`. Run the login command in your terminal.
+
+```sh
+vapor harness login grok
+```
+
+Choose **Sign in with Grok** for a Grok subscription or **Sign in with Grok Build** for Cursor or work SSO. A unified login can use either. Both can open a Cursor page.
+
+Run `vapor harness status` to see the last reading. To start a session in your project, run this command.
+
+```sh
+vapor grok
+```
+
+Vapor stops before sending a prompt if the model is missing, the usage limit is unknown, or pay-as-you-go is on. Check [Grok billing](https://grok.com/dashboard/billing). Turning off Auto Top-up can leave [prepaid credit](https://docs.grok.com/x-subscription/prepaid-balance) available. After you turn off pay-as-you-go, open **Usage**, select the login, and choose **Read again**.
 
 ## Subscriptions and local connections {#connections}
 

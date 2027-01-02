@@ -39,7 +39,7 @@ it("finds each launch card's mark at the exact text range, including after a non
 });
 
 it("preserves selectable text and escaping when a name touches punctuation or markup", () => {
-  const token = fc.constantFrom("Claude Code", "Claude", "Codex CLI", "Antigravity", "agy", "💡", " ", " ‘", "’, ",
+  const token = fc.constantFrom("Claude Code", "Claude", "Codex CLI", "Antigravity", "Grok Build", "agy", "💡", " ", " ‘", "’, ",
     "&", "<aside>", "</span>", "<img>", "&amp;", "https://example.org/?a=Claude", "x.y", " Router");
   fc.assert(fc.property(fc.array(token, { maxLength: 50 }), parts => {
     const source = parts.join("");
@@ -59,7 +59,9 @@ it("preserves selectable text and escaping when a name touches punctuation or ma
 });
 
 it("marks OpenCode beside the clients that have a subscription, and leaves its file and package names alone", () => {
-  assert.deepEqual(Object.keys(HARNESS_META), ["claude-code", "codex", "antigravity"]);
+  assert.deepEqual(Object.keys(HARNESS_META), ["claude-code", "codex", "antigravity", "grok"]);
+  assert.equal([...harnessRuns("Grok Build")][0]?.src, "/marks/grok.svg");
+  assert.deepEqual([...harnessNames("vapor grok, grok --version, Grok 4.7, and grok-5-beta")], []);
   assert.equal([...harnessRuns("Codex and OpenCode")].find(run => run.text === "OpenCode")?.src, "/marks/opencode.svg");
   assert.deepEqual([...harnessNames("vapor opencode, Oh My OpenCode, OpenCode.json, and openrouter/OpenCode")], []);
 });

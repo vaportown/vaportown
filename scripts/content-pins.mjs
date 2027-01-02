@@ -36,10 +36,14 @@ export const pins = {
   "vapor-work": { tag: "v0.8.14", commit: "08607094d705695a49a13facc33bd18f46323270" },
   "vapor-missions": { tag: "v0.8.18", commit: "2fe1c4b203102634f43db940d06eac1f5bd93b0a" },
   "vapor-connections": { branch: "main", commit: "4851f313cc46edea4f0c14266a42ac6b0f750b9a" },
+  "vapor-grok": { tag: "v0.8.28", commit: "ee41947802b3c807c9046e9c21ba7502503afeef" },
+  "vapor-grok-source": { branch: "main", commit: "1caf8a6dd3d20b5d6945ee3e929af317343f676b" },
+  "trail-grok": { tag: "v0.6.27", commit: "57b29238c83eddfe0f9c3017ec4117eb7db336eb" },
   "vapor-release": { tag: "v0.8.13", commit: "351c96ef368014f6bbbffcb7725b67642bd9d234" },
 };
 export const sourceRepos = {
   "music-guide": "vapor-music", music: "vapor-music", vapor: "vapor", "vapor-release": "vapor",
+  "vapor-grok": "vapor", "vapor-grok-source": "vapor", "trail-grok": "vapor-trail",
   "vapor-work": "vapor", "vapor-missions": "vapor", "vapor-connections": "vapor",
 };
 const releaseTag = /^v\d{1,9}\.\d{1,9}\.\d{1,9}$/;

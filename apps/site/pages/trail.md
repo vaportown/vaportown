@@ -6,7 +6,7 @@ example: trail
 ---
 # Vapor Trail
 
-See token usage and API costs for each exchange in Claude Code, Codex, or Antigravity.
+See token usage and API costs for each exchange in Claude Code, Codex, Antigravity, or Grok Build.
 
 [Install Vapor](/docs#install) [Check for Trail](#start)
 
@@ -27,6 +27,8 @@ Look for `vapor-trail` followed by the version number. The Homebrew formula for 
 ```text prompt
 Check for Vapor Trail with vapor trail --version. If it’s missing, check for the standalone trail command. If neither works, use https://vapor.town/trail#start to choose the install for this computer. Ask before installing or replacing anything. Leave my logs and database alone.
 ```
+
+For Grok Build, [check your Trail version](/docs/trail#grok).
 
 ## Read your first trail {#read}
 
