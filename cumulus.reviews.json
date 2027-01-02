@@ -259,9 +259,9 @@
   },
   "site.source-license": {
     "assessment": "supported",
-    "date": "2026-12-28",
-    "evidence": "The CLI, Mac and iPhone, website, and relay license files match the MIT text in vapor-spec. The Worker serves the same bytes at /LICENSE.txt. The product and guide tests verify the license links, including Browser’s FSL-1.1-MIT. Pricing distinguishes source code, earlier releases, and bundled components. Checked all 15 release pages in Chromium at 320 and 1280 pixels. Each link points to the license at the release tag. For example, Mac 0.14.117 carries FSL and 0.14.119 carries MIT.",
-    "fingerprint": "f5589969e37c195a3f5cf44ca79a17bd4800e3b8ac5e3db90f5fbecab5717fca"
+    "date": "2027-01-02",
+    "evidence": "Compared the CLI, Mac and iPhone, website and relay, Grid, Trail, and Coral v0.1.1 licenses with the MIT grant. Browser uses FSL-1.1-MIT. The site tests covered the product and guide links, the pricing notices, and the release pages’ repository and tag. The built Worker served the website license unchanged. The Coral footer points to its release license.",
+    "fingerprint": "85ec2274f11078aea3d1f5d0158d4abb1207a6820b6ac83541766fa5a2143e77"
   },
   "site.trail-coverage": {
     "assessment": "supported",

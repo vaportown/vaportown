@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { after, before, it } from "node:test";
 import { parse } from "parse5";
+import { createEngine, decode, paint, surface } from "@vaportown/coral";
 import { macAppcast, macDownload } from "../apps/site/mac-release.mjs";
 import { entries } from "../apps/site/changelog/entries.mjs";
 import { posts } from "../apps/site/blog/posts.mjs";
@@ -18,7 +19,7 @@ import { elements, text, type Node } from "./support/html.ts";
 
 const SITE = "https://vapor.town";
 const changelog = ["/changelog", ...entries.map(n => "/changelog/" + n.slug)];
-const guides = ["/grid", "/docs/vapor-browser", "/docs/grid", "/docs/field", "/docs/trail", "/field", "/trail", "/docs/git-worktrees-for-coding-agents"];
+const guides = ["/coral", "/grid", "/docs/vapor-browser", "/docs/grid", "/docs/field", "/docs/trail", "/field", "/trail", "/docs/git-worktrees-for-coding-agents"];
 const files = readdirSync("apps/web/dist/client", { recursive: true, encoding: "utf8" });
 const read = (path: string) => readFileSync(path, "utf8");
 const oldAddresses = read("tests/fixtures/old-addresses.txt").split("\n").filter(Boolean);
@@ -197,7 +198,7 @@ it("lists only pages that answer at the listed address and name it as their own"
 
 it("says once in every head what a shared link shows, and tells search engines who publishes the site", async () => {
   // Music has frames of its own.
-  await each(pages.filter((path) => path === "/" || /^\/(docs|browser|field|trail|pricing|privacy|blog|changelog)/.test(path)), async (path) => {
+  await each(pages.filter((path) => path === "/" || /^\/(docs|browser|field|trail|pricing|privacy|blog|changelog|coral)/.test(path)), async (path) => {
     const page = parse(await (await ask(path)).text());
     const named = elements(page, "meta").map((node) => attribute(node, "property")).filter((name) => name?.startsWith("og:"));
     assert.deepEqual(named.sort(), ["og:description", "og:image", "og:image:alt", "og:image:height", "og:image:width", "og:site_name", "og:title", "og:type", "og:url"], path);
@@ -251,6 +252,36 @@ it("keeps a file that never changes for a year, and one that changes under its n
   assert.equal(await cache(file("assets/", ".js")), "public, max-age=31536000, immutable");
   const missing = await both("/assets/gone-00000000.js");
   assert.deepEqual([missing.status, missing.headers.get("cache-control")], [404, "no-store"]);
+});
+
+it("prints every Coral swatch through the versioned engine behind the Worker", async () => {
+  const cover = await (await ask("/coral")).text();
+  const edition = JSON.parse(readFileSync(new URL(import.meta.resolve("@vaportown/coral/package.json")), "utf8"));
+  const base = "/assets/coral-" + edition.version;
+  assert.ok(cover.includes('data-root="' + base + '"'));
+  assert.doesNotMatch(cover, /(?:src|href)="[^"]*\.(?:bin|wasm)"/);
+  const asset = async (name: string) => {
+    const response = await ask(base + "/" + name);
+    assert.equal(response.status, 200, name);
+    assert.equal(response.headers.get("cache-control"), "public, max-age=31536000, immutable");
+    if (name.endsWith(".mjs")) assert.match(response.headers.get("content-type") ?? "", /javascript/);
+    const bytes = await response.arrayBuffer();
+    const source = readFileSync(new URL("../" + name, import.meta.resolve("@vaportown/coral")));
+    assert.equal(source.equals(Buffer.from(bytes)), true, name);
+    return bytes;
+  };
+  await Promise.all(["studio/controller.mjs", "studio/style.css", "semantic/search.mjs", "semantic/patterns.bin"].map(asset));
+  const engine = createEngine(await asset("lib/coral.wasm"), await asset("lib/coral.bin"));
+  const samples = elements(parse(cover), "input").filter(node => attribute(node, "name") === "sample");
+  const tokens = new Set(samples.map(node => attribute(node, "value")!));
+  assert.equal(tokens.size, 6);
+  const markdown = await (await ask("/coral.md")).text();
+  for (const token of tokens) {
+    assert.ok(markdown.includes("/coral#coral=" + token), token);
+    const r = decode(token);
+    const { color } = paint(surface(engine, r, 64), r, 64);
+    assert.ok(new Set(color).size > 8, token);
+  }
 });
 
 it("serves the MIT notice with the website files", async () => {

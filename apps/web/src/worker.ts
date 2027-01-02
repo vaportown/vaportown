@@ -163,7 +163,7 @@ function pageFile(pathname: string): string {
 function markdownCopy(pathname: string): string | null {
   if (pathname === "/") return "/index.md";
   const clean = trimSlashes(pathname);
-  return /^\/((blog|changelog)(\/[a-z0-9-]+)?|docs(\/(mac-app|git-worktrees-for-coding-agents|field|trail|vapor-browser|grid))?|field|trail|grid|privacy|browser)$/.test(clean) ? clean + ".md" : null;
+  return /^\/((blog|changelog)(\/[a-z0-9-]+)?|docs(\/(mac-app|git-worktrees-for-coding-agents|field|trail|vapor-browser|grid))?|field|trail|grid|coral|privacy|browser)$/.test(clean) ? clean + ".md" : null;
 }
 
 /** The lowercase address of a page that someone typed with capital letters. */

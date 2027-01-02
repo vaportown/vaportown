@@ -259,9 +259,9 @@
   },
   "site.source-license": {
     "assessment": "supported",
-    "date": "2027-01-01",
-    "evidence": "Verified the product and guide footers, Pricing notices and downloadable site license. All 32 release pages link to the license at their own tag. Checked 30 tagged licenses and the six source branches, including the standalone Browser terms and MIT licenses for Grid and Vapor for Mac.",
-    "fingerprint": "94f4701db15d0a3291085c122b72bd8c04ebf23f48b40d1e7fab8d0c39ad16e3"
+    "date": "2027-01-02",
+    "evidence": "Compared the CLI, Mac and iPhone, website and relay, Grid, Trail, and Coral v0.1.1 licenses with the MIT grant. Browser uses FSL-1.1-MIT. The site tests covered the product and guide links, the pricing notices, and the release pages’ repository and tag. The built Worker served the website license unchanged. The Coral footer points to its release license.",
+    "fingerprint": "b9c8e12844d69587fe6689a3359fdbe218a2be5fac919b5f6be7cf280e519432"
   },
   "site.trail-coverage": {
     "assessment": "supported",
