@@ -1,6 +1,9 @@
 // Choose a print without loading the editor. A shared recipe opens it directly.
 const cover = document.querySelector('#cover');
 const studio = document.querySelector('#studio');
+// Keep #studio in the address. Once the router takes over, a delayed fragment
+// jump in WebKit can blur the prompt and close previews as the reader types.
+studio.removeAttribute('id');
 const root = studio.querySelector('#coral-app');
 const status = studio.querySelector('[role=status]');
 const nav = document.querySelector('.head a[href="#studio"]');
