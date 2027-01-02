@@ -168,6 +168,31 @@ const journeys = {
     }
   },
 
+  async "fits a shared Grok badge in a narrow window and keeps its full size for embedding"() {
+    const path = "/api/trail/badge.svg?h=claude,codex,agy,grok";
+    const page = await open(path, { viewport: { width: 320, height: 640 }, isMobile: false, hasTouch: false });
+    const badge = page.getByRole("img", { name: /Grok Build/ });
+    const clients = badge.locator("text").filter({ hasText: "Grok Build" });
+    const note = badge.locator("text").filter({ hasText: "No prompts sent" });
+    for (const width of [320, 1280]) {
+      await page.setViewportSize({ width, height: 640 });
+      const box = await badge.boundingBox();
+      const names = await clients.boundingBox();
+      const privacy = await note.boundingBox();
+      assert.equal(box.width, Math.min(width, 520));
+      assert.ok(names.x + names.width < privacy.x);
+      assert.ok(privacy.x + privacy.width <= box.x + box.width);
+    }
+    await page.goto(origin + "/trail");
+    const intrinsic = await page.evaluate(async path => {
+      const image = new Image();
+      image.src = path;
+      await image.decode();
+      return [image.naturalWidth, image.naturalHeight];
+    }, path);
+    assert.deepEqual(intrinsic, [520, 148]);
+  },
+
   async "reads through the last action in each manual"() {
     // These sections can be below the full-page screenshot limit.
     for (const path of ["/docs", "/docs/mac-app", "/field", "/trail", "/grid", "/docs/vapor-browser", "/docs/field", "/docs/trail", "/docs/grid", "/docs/git-worktrees-for-coding-agents"]) {

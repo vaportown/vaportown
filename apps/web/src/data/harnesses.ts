@@ -27,9 +27,17 @@ export const HARNESS_META = {
     shape: "diamond",
     token: "var(--code-ink-on-light)",
   },
+  grok: {
+    label: "Grok Build",
+    binary: "grok",
+    mark: "grok",
+    vendor: "xAI",
+    shape: "triangle",
+    token: "var(--ink)",
+  },
 } as const;
 
-// Display the OpenCode mark alongside the three subscription clients.
+// Display the OpenCode mark alongside the subscription clients.
 // Only subscription clients belong in the rotation and usage controls.
 export const OPENCODE_CLIENT = { label: "OpenCode", binary: "opencode", mark: "opencode" } as const;
 

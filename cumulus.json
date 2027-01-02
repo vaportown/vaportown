@@ -2944,6 +2944,174 @@
       ],
       "review": "Check when Vapor reopens a conversation on a second login and when the next client receives a handoff. Compare the last check in the switch model with the code that redirects input. Check the final 4 MiB at the old length, new Claude turns, queued notices, and the Codex rewrite with the same length and modification time. Run both terminal examples and check the result in HTML and Markdown."
     },
+    "site.grok-login": {
+      "statement": "Vapor 0.8.28 requires Grok 5 Beta. A source build starts the newest supported Grok release on the selected login. Both paths require the unified CLI and a subscription with pay-as-you-go off.",
+      "maxAgeDays": 30,
+      "sources": [
+        {
+          "repository": "vapor-grok",
+          "path": "crates/vapor-providers/src/grok.rs",
+          "range": {
+            "start": "fn listed(bytes: &[u8]) -> bool {",
+            "end": "id.strip_suffix(\" (default)\").unwrap_or(id) == GROK_5_BETA"
+          },
+          "url": "https://github.com/vaportown/vapor/releases/tag/v0.8.28"
+        },
+        {
+          "repository": "vapor-grok-source",
+          "path": "crates/vapor-core/src/mission_routing.rs",
+          "range": {
+            "start": "pub enum GrokRelease {",
+            "end": "pub const fn label(self) -> &'static str {"
+          },
+          "url": "https://docs.grok.com/build/agents-window/models/grok-5-beta"
+        },
+        {
+          "repository": "vapor-grok-source",
+          "path": "crates/vapor-providers/src/grok.rs",
+          "range": {
+            "start": "fn usage(bytes: &[u8], now: u64, email: String, release: GrokRelease) -> Result<Reading, String> {",
+            "end": "Some(release) if saw_offer => ProbeError::NotListed(release),"
+          },
+          "url": "https://docs.grok.com/build/agents-window/help/account-and-billing/overages"
+        },
+        {
+          "path": "tests/site.test.mjs",
+          "range": {
+            "start": "test('Grok setup distinguishes the download and source build in both formats', async () => {",
+            "end": "assert.match(rendered, /Read again/);"
+          },
+          "url": "https://docs.grok.com/build/whats-new"
+        }
+      ],
+      "mentions": [
+        "Grok Build, and OpenCode",
+        "Sign in to Grok Build",
+        "requires beta access",
+        "unified Grok Build CLI",
+        "grok --version",
+        "grok 2.",
+        "vapor harness login grok",
+        "Sign in with Grok",
+        "vapor harness status",
+        "vapor grok",
+        "pay-as-you-go is on",
+        "Start Claude Code, Codex, Antigravity",
+        "A coding client. Use Claude Code",
+        "Grok Build |"
+      ],
+      "terms": [
+        "Grok Build",
+        "Grok 4.7",
+        "Grok 5 Beta",
+        "vapor grok"
+      ],
+      "review": "Compare the tagged download with the source build. Check the version, both login choices, and the model list for each profile. Try 4.7, both releases, a missing model, and additional usage. Verify the links, recovery steps, and commands in HTML and Markdown."
+    },
+    "site.grok-trail": {
+      "statement": "Standalone Trail 0.6.27 discovers Grok Build sessions in Vapor profiles and accepts one login’s sessions folder. Vapor 0.8.28 bundles Trail 0.6.24. The badge uses the names of the clients in the receipt and identifies a Grok-only receipt as Grok Build. The amount is the API value of priced calls. Trail uses a $200 plan fee unless one is supplied.",
+      "maxAgeDays": 30,
+      "sources": [
+        {
+          "repository": "vapor-grok",
+          "path": "scripts/stage-trail.sh",
+          "line": "version=0.6.24"
+        },
+        {
+          "repository": "trail-grok",
+          "path": "src/index.rs",
+          "range": {
+            "start": "pub fn default_roots() -> Vec<(&'static str, PathBuf)> {",
+            "end": "roots.push((\"grok\", home.join(\".grok/agent-host/sessions\")));"
+          },
+          "url": "https://github.com/vaportown/vapor-trail/releases/tag/v0.6.27"
+        },
+        {
+          "repository": "trail-grok",
+          "path": "src/index.rs",
+          "range": {
+            "start": "let vapor_profiles = home.join(\".config/vapor/profiles\");",
+            "end": "roots.push((\"grok\", profile.join(\"agent-host/sessions\")));"
+          }
+        },
+        {
+          "repository": "vapor-grok",
+          "path": "crates/vapor/src/command.rs",
+          "line": "acc.config_dir.as_deref().unwrap_or(\"-\")"
+        },
+        {
+          "repository": "trail-grok",
+          "path": "src/cli.rs",
+          "line": ".arg(opt(\"fee\").value_parser(finite_number).default_value(\"200\"))"
+        },
+        {
+          "path": "src/badge.rs",
+          "repository": "trail-grok",
+          "range": {
+            "start": "let priced_fuel = report.get(\"priced_fuel\").and_then(Value::as_f64).unwrap_or(0.0);",
+            "end": "let spend_usd = round_to(priced_fuel / 100.0, 2);"
+          }
+        },
+        {
+          "repository": "trail-grok",
+          "path": "src/badge.rs",
+          "range": {
+            "start": "let mut harnesses: Vec<_> = [\"claude\", \"codex\", \"agy\", \"grok\"]",
+            "end": "let harness_qs = harnesses.join(\",\");"
+          }
+        },
+        {
+          "path": "apps/web/src/data/harnesses.ts",
+          "range": {
+            "start": "grok: {",
+            "end": "vendor: \"xAI\","
+          }
+        },
+        {
+          "path": "apps/web/src/server/trail-badge.ts",
+          "range": {
+            "start": "const CLIENTS_BY_BINARY = new Map<string, Client>(",
+            "end": "harnesses: picked.length > 0 ? picked : DEFAULT_HARNESSES,"
+          }
+        },
+        {
+          "path": "tests/pbt/seo-metadata-pbt.test.ts",
+          "range": {
+            "start": "it(\"shows the single client named by a Trail 0.6.27 Grok badge\", async () => {",
+            "end": "assert.doesNotMatch(svg, /Claude Code|Codex|Antigravity/);"
+          }
+        },
+        {
+          "path": "tests/site.test.mjs",
+          "range": {
+            "start": "test('Grok history names the standalone Trail version and the sessions folder in both formats', async () => {",
+            "end": "assert.match(rendered, /trail badge --markdown/);"
+          }
+        }
+      ],
+      "mentions": [
+        "check your Trail version",
+        "standalone Trail 0.6.27",
+        "Grok Build exchange",
+        "Antigravity, and Grok Build",
+        "Check a Grok Build session",
+        "trail sync --grok",
+        "GROK_HOME",
+        "h=grok",
+        "Antigravity, or Grok Build.",
+        "label: \"Grok Build\"",
+        "The badge adds up priced calls",
+        "Run the default sync to include Grok",
+        "To sync one Grok Build login"
+      ],
+      "terms": [
+        "trail sync --grok",
+        "GROK_HOME",
+        "trail badge",
+        "h=grok"
+      ],
+      "review": "Run the published Trail binary with a disposable Grok receipt. Try a Vapor profile without a default Grok folder. Check sync twice and with missing usage. Compare the badge URL and SVG with the clients in the receipt, including mixed names. Verify the standalone version and folder in both guides and their Markdown. Compare a tiny priced call with a call that has no rate. Confirm the fee default and the label that qualifies the subtotal."
+    },
     "site.opencode-models": {
       "statement": "Vapor shows the installed release’s OpenRouter suggestions offline. After sign-in it can list the available suggestions. Local OpenCode uses an installed Ollama model that supports tools and at least 16,384 context tokens.",
       "maxAgeDays": 30,

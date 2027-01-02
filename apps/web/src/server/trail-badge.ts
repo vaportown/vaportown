@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: MIT
 
+import { HARNESS_META, type CodingHarnessId } from "../data/harnesses";
 import {
   CANONICAL_VAPOR_ICON_PARAMS,
   renderVaporIcon,
@@ -8,7 +9,8 @@ import {
 
 export type BadgeWindowId = "90d" | "30d" | "7d" | "mtd";
 export type BadgeThemeId = "dark" | "paper";
-export type BadgeHarnessId = "claude" | "codex" | "agy";
+type Client = (typeof HARNESS_META)[CodingHarnessId];
+export type BadgeHarnessId = Client["binary"];
 
 export interface TrailBadgeParams {
   readonly feeUsd: number;
@@ -26,13 +28,14 @@ const WINDOW_LABELS: Readonly<Record<BadgeWindowId, string>> = {
   mtd: "MONTH TO DATE",
 };
 
-const HARNESS_LABELS: Readonly<Record<BadgeHarnessId, string>> = {
-  claude: "Claude Code",
-  codex: "Codex",
-  agy: "Antigravity",
-};
+// spec[impl naming.harness.sense]
+// Only labels from the client registry can reach the SVG.
+const CLIENTS_BY_BINARY = new Map<string, Client>(
+  Object.values(HARNESS_META).map(client => [client.binary, client]),
+);
 
-const ALL_HARNESSES: readonly BadgeHarnessId[] = ["claude", "codex", "agy"];
+// Trail uses this list when the receipt has no client names.
+const DEFAULT_HARNESSES: readonly BadgeHarnessId[] = ["claude", "codex", "agy"];
 
 function clampFinite(raw: string | null, fallback: number, min: number, max: number): number {
   if (raw === null || raw.trim() === "") return fallback;
@@ -59,13 +62,8 @@ export function parseTrailBadgeParams(searchParams: URLSearchParams): TrailBadge
   const picked: BadgeHarnessId[] = [];
   if (rawHarnesses) {
     for (const token of rawHarnesses.split(",")) {
-      const clean = token.trim().toLowerCase();
-      if (
-        (clean === "claude" || clean === "codex" || clean === "agy") &&
-        !picked.includes(clean)
-      ) {
-        picked.push(clean);
-      }
+      const client = CLIENTS_BY_BINARY.get(token.trim().toLowerCase());
+      if (client && !picked.includes(client.binary)) picked.push(client.binary);
     }
   }
 
@@ -75,7 +73,7 @@ export function parseTrailBadgeParams(searchParams: URLSearchParams): TrailBadge
     cacheHitPct,
     windowId,
     theme,
-    harnesses: picked.length > 0 ? picked : ALL_HARNESSES,
+    harnesses: picked.length > 0 ? picked : DEFAULT_HARNESSES,
   };
 }
 
@@ -131,10 +129,10 @@ export function renderTrailBadgeSvg(params: TrailBadgeParams): string {
   const multiple = formatMultiple(params.spendUsd, params.feeUsd);
   const cacheLabel = `${params.cacheHitPct.toFixed(1)}%`;
   const windowLabel = WINDOW_LABELS[params.windowId];
-  const harnessFooter = params.harnesses.map((id) => HARNESS_LABELS[id]).join(" · ");
+  const harnessFooter = params.harnesses.map((id) => CLIENTS_BY_BINARY.get(id)?.label).join(" · ");
   const font = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="148" viewBox="0 0 520 148" role="img" aria-label="Vapor Trail token economics scorecard: ${spendLabel} API value (${multiple.value}), ${cacheLabel} cache hit rate">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="148" viewBox="0 0 520 148" style="max-width:100%;height:auto" role="img" aria-label="Vapor Trail for ${harnessFooter}: ${spendLabel} API value for priced calls (${multiple.value}), ${cacheLabel} cache hit rate">
   <rect width="520" height="148" rx="10" fill="${bgOuter}" />
   <rect x="6" y="6" width="508" height="136" rx="7" fill="${bgCard}" stroke="${stroke}" stroke-width="1" />
   <line x1="20" y1="39" x2="500" y2="39" stroke="${rule}" stroke-width="1" />
@@ -150,7 +148,7 @@ export function renderTrailBadgeSvg(params: TrailBadgeParams): string {
   <text x="148" y="27" font-family="${font}" font-size="10.5" font-weight="600" fill="${accent}">${windowLabel}</text>
   <text x="500" y="27" text-anchor="end" font-family="${font}" font-size="10.5" fill="${fgMuted}">models.dev cache-tier rates</text>
 
-  <text x="20" y="59" font-family="${font}" font-size="10" fill="${fgMuted}">API-EQUIV VALUE</text>
+  <text x="20" y="59" font-family="${font}" font-size="10" fill="${fgMuted}">API VALUE · PRICED CALLS</text>
   <text x="20" y="84" font-family="${font}" font-size="21" font-weight="700" fill="${fgPrimary}">${spendLabel}</text>
   <text x="20" y="102" font-family="${font}" font-size="10" fill="${fgSubtle}">${fuelLabel}</text>
 
@@ -163,7 +161,7 @@ export function renderTrailBadgeSvg(params: TrailBadgeParams): string {
   <text x="374" y="102" font-family="${font}" font-size="10" fill="${fgSubtle}">warm prefix reads</text>
 
   <text x="20" y="131" font-family="${font}" font-size="10" fill="${fgSubtle}">${harnessFooter}</text>
-  <text x="500" y="131" text-anchor="end" font-family="${font}" font-size="10" font-weight="600" fill="${fgMuted}">0 prompt bytes stored · vapor.town</text>
+  <text x="500" y="131" text-anchor="end" font-family="${font}" font-size="10" font-weight="600" fill="${fgMuted}">No prompts sent · vapor.town</text>
 </svg>
 `;
 }

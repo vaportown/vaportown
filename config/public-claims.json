@@ -201,6 +201,22 @@
     "blog/formal-verification-and-testing.html",
     "blog/formal-verification-and-testing.md"
   ],
+  "site.grok-login": [
+    "index.html",
+    "index.md",
+    "docs.html",
+    "docs.md",
+    "llms-full.txt"
+  ],
+  "site.grok-trail": [
+    "trail.html",
+    "trail.md",
+    "docs/trail.html",
+    "docs/trail.md",
+    "docs.html",
+    "docs.md",
+    "llms-full.txt"
+  ],
   "site.opencode-models": [
     "docs.html",
     "docs.md",

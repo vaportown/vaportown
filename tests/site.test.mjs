@@ -17,6 +17,7 @@ import { entries } from '../apps/site/changelog/entries.mjs';
 import { posts } from '../apps/site/blog/posts.mjs';
 import { elements, text as contents } from './support/html.ts';
 import { cells, file as capture, height, layer, overlay, pictured, themes, views, widths } from '../apps/site/terminal/capture.mjs';
+import { pins } from '../scripts/content-pins.mjs';
 import { build, plain, words } from '../apps/site/build.mjs';
 import { layout, SITE } from '../apps/site/layout.mjs';
 
@@ -349,6 +350,44 @@ test('the Field example distinguishes a correction from a note, including in Mar
   assert.match(page, /field-lab#compare-two-upload-attempts/);
   assert.match(page, /href="\/docs#mission-checks"/);
   assert.ok(md.includes(SITE + '/docs/git-worktrees-for-coding-agents'));
+});
+
+// spec[ref spec.describe.only-shipped] spec[ref session.model.family]
+test('Grok setup distinguishes the download and source build in both formats', async () => {
+  assert.match(html.get('/'), /href="\/docs#grok"/);
+  assert.ok((await file('index.md')).includes(SITE + '/docs#grok'));
+  const docs = html.get('/docs');
+  assert.ok(docs.includes('id="grok"'));
+  assert.ok(docs.includes('https://github.com/vaportown/vapor/releases/tag/' + pins['vapor-grok'].tag));
+  for (const rendered of [text(docs), await file('docs.md')]) {
+    assert.match(rendered, /Grok Build/);
+    assert.match(rendered, /Grok 5 Beta.*requires beta access/);
+    assert.match(rendered, /Grok 4\.7.*source/i);
+    assert.match(rendered, /vapor harness login grok/);
+    assert.match(rendered, /Sign in with Grok\b.*Sign in with Grok Build/);
+    assert.match(rendered, /pay-as-you-go/);
+    assert.match(rendered, /vapor grok/);
+    assert.match(rendered, /Read again/);
+  }
+});
+
+// spec[ref spec.describe.only-shipped]
+test('Grok history names the standalone Trail version and the sessions folder in both formats', async () => {
+  assert.match(html.get('/trail'), /href="\/docs\/trail#grok"/);
+  assert.ok((await file('trail.md')).includes(SITE + '/docs/trail#grok'));
+  const guide = html.get('/docs/trail');
+  assert.ok(guide.includes('id="grok"'));
+  const { tag } = pins['trail-grok'];
+  assert.ok(guide.includes('https://github.com/vaportown/vapor-trail/releases/tag/' + tag));
+  for (const rendered of [text(guide), await file('docs/trail.md')]) {
+    assert.match(rendered, /Grok Build/);
+    assert.ok(rendered.includes('Trail ' + tag.slice(1)));
+    assert.match(rendered, /trail sync --grok "\$HOME\/\.grok\/agent-host\/sessions"/);
+    assert.match(rendered, /trail sync\s+trail list --limit 5/);
+    assert.match(rendered, /vapor harness ls/);
+    assert.match(rendered, /GROK_HOME/);
+    assert.match(rendered, /trail badge --markdown/);
+  }
 });
 
 // spec[trail.fuel.recorded] spec[fuel.price.catalog]

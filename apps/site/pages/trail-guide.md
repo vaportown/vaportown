@@ -1,12 +1,12 @@
 ---
 path: /docs/trail
 title: Check Claude Code and Codex usage with Vapor Trail
-description: Find a Claude Code, Codex, or Antigravity exchange, compare token counts with estimated API costs, and see which calls Vapor Trail could price.
+description: Find a Claude Code, Codex, Antigravity, or Grok Build exchange, compare token counts with estimated API costs, and see which calls Vapor Trail could price.
 schema: TechArticle
 ---
 # Check an agent’s token usage
 
-[Vapor Trail](/trail) reads local session logs from Claude Code, Codex, and Antigravity. It estimates the API cost of recorded calls. Your subscription bill and remaining quota are different measurements.
+[Vapor Trail](/trail) reads local session logs from Claude Code, Codex, Antigravity, and Grok Build. It estimates the API cost of recorded calls. Your subscription bill and remaining quota are different measurements.
 
 ## Find an exchange {#list}
 
@@ -27,6 +27,30 @@ Run the list command again. Copy the exchange ID and replace `EXCHANGE_ID` in th
 ```sh
 vapor trail show EXCHANGE_ID
 ```
+
+## Check a Grok Build session {#grok}
+
+These commands use [standalone Trail 0.6.27](https://github.com/vaportown/vapor-trail/releases/tag/v0.6.27). Run `vapor trail --version`. If it reports an earlier version or the command is missing, [install Trail separately](/trail#standalone).
+
+Run the default sync to include Grok logins you added in Vapor. It also checks other supported clients on this computer.
+
+```sh
+trail --version
+trail sync
+trail list --limit 5
+```
+
+To sync one Grok Build login, use this command in place of `trail sync`. Replace `$HOME/.grok` with the folder from `vapor harness ls` or your `GROK_HOME` if it differs.
+
+```sh
+trail sync --grok "$HOME/.grok/agent-host/sessions"
+```
+
+A request can appear before Grok writes its usage. Run the sync command again when the request finishes.
+
+Preview a badge with `trail badge --markdown`. Check the link before sharing. It includes client names, totals, and a monthly plan fee. Set your fee with `--fee` or Trail uses $200. With only Grok sessions, `h=grok` shows **Grok Build**.
+
+The badge adds up priced calls. With one call, $0.00 can mean it cost less than half a cent or had no price. [Check the call count](#cost) before comparing the subtotal with your plan fee.
 
 ## Read the cost estimate {#cost}
 
