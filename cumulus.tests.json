@@ -3322,6 +3322,50 @@
       ],
       "kind": "document"
     },
+    "site.grok-source-bundle": {
+      "repository": "vapor-grok-source",
+      "path": "scripts/stage-trail.sh",
+      "before": "version=0.6.27",
+      "after": "version=0.6.24",
+      "expect": [
+        "site.grok-trail"
+      ],
+      "expectBroken": [
+        "site.grok-trail"
+      ]
+    },
+    "site.grok-source-bundle-control": {
+      "repository": "vapor-grok-source",
+      "path": "scripts/stage-trail.sh",
+      "before": "target=${2:-}",
+      "after": "target=${2:-native}",
+      "expect": []
+    },
+    "site.grok-bundled-version": {
+      "path": "apps/site/pages/trail-guide.md",
+      "before": "If Vapor reports **0.6.27 or later**",
+      "after": "If Vapor reports **0.6.24 or later**",
+      "expect": [
+        "site.grok-trail"
+      ],
+      "kind": "document"
+    },
+    "site.grok-standalone-fuel": {
+      "path": "apps/site/pages/trail-guide.md",
+      "before": "For standalone Trail, run `trail fuel --exchange EXCHANGE_ID`",
+      "after": "For standalone Trail, run `vapor trail fuel --exchange EXCHANGE_ID`",
+      "expect": [
+        "site.grok-trail"
+      ],
+      "kind": "document"
+    },
+    "site.grok-agent-control": {
+      "path": "apps/site/pages/trail-guide.md",
+      "before": "Check for vapor trail or the standalone trail on this machine.",
+      "after": "Look for vapor trail or the standalone trail on this machine.",
+      "expect": [],
+      "kind": "document"
+    },
     "site.grok-standalone": {
       "path": "apps/site/pages/trail-guide.md",
       "before": "standalone Trail 0.6.27",
@@ -3394,7 +3438,7 @@
     },
     "site.grok-guide-assertion": {
       "path": "tests/site.test.mjs",
-      "before": "assert.match(rendered, /trail badge --markdown/);",
+      "before": "assert.match(standalone, /trail badge --markdown/);",
       "after": "assert.match(rendered, /trail list/);",
       "expect": [
         "site.grok-trail"

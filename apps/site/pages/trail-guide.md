@@ -30,9 +30,18 @@ vapor trail show EXCHANGE_ID
 
 ## Check a Grok Build session {#grok}
 
-These commands use [standalone Trail 0.6.27](https://github.com/vaportown/vapor-trail/releases/tag/v0.6.27). Run `vapor trail --version`. If it reports an earlier version or the command is missing, [install Trail separately](/trail#standalone).
+Grok Build sessions need [Trail 0.6.27](https://github.com/vaportown/vapor-trail/releases/tag/v0.6.27) or later. Run `vapor trail --version` to check the copy included with Vapor.
 
 Run the default sync to include Grok logins you added in Vapor. It also checks other supported clients on this computer.
+
+If Vapor reports **0.6.27 or later**, use its bundled copy of Trail.
+
+```sh
+vapor trail sync
+vapor trail list --limit 5
+```
+
+If it reports an earlier version or the command is missing, [install standalone Trail 0.6.27](/trail#standalone) and use `trail`.
 
 ```sh
 trail --version
@@ -40,7 +49,7 @@ trail sync
 trail list --limit 5
 ```
 
-To sync one Grok Build login, use this command in place of `trail sync`. Replace `$HOME/.grok` with the folder from `vapor harness ls` or your `GROK_HOME` if it differs.
+To sync one Grok Build login, add `--grok` and the sessions folder to `vapor trail sync` or `trail sync`. Replace `$HOME/.grok` with the folder from `vapor harness ls` or your `GROK_HOME` if it differs. This example uses standalone Trail.
 
 ```sh
 trail sync --grok "$HOME/.grok/agent-host/sessions"
@@ -48,13 +57,13 @@ trail sync --grok "$HOME/.grok/agent-host/sessions"
 
 A request can appear before Grok writes its usage. Run the sync command again when the request finishes.
 
-Preview a badge with `trail badge --markdown`. Check the link before sharing. It includes client names, totals, and a monthly plan fee. Set your fee with `--fee` or Trail uses $200. With only Grok sessions, `h=grok` shows **Grok Build**.
+Preview a badge with `vapor trail badge --markdown` or, for standalone Trail, `trail badge --markdown`. Check the link before sharing. It includes client names, totals, and a monthly plan fee. Set your fee with `--fee` or Trail uses $200. With only Grok sessions, `h=grok` shows **Grok Build**.
 
 The badge adds up priced calls. With one call, $0.00 can mean it cost less than half a cent or had no price. [Check the call count](#cost) before comparing the subtotal with your plan fee.
 
 ## Read the cost estimate {#cost}
 
-Use the same ID to check the priced calls.
+Use the exchange ID from `list` with the same copy of Trail you used to sync. For standalone Trail, run `trail fuel --exchange EXCHANGE_ID`. With Vapor’s copy, run the following command.
 
 ```sh
 vapor trail fuel --exchange EXCHANGE_ID

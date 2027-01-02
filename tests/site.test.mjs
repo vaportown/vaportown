@@ -386,7 +386,14 @@ test('Grok history names the standalone Trail version and the sessions folder in
     assert.match(rendered, /trail sync\s+trail list --limit 5/);
     assert.match(rendered, /vapor harness ls/);
     assert.match(rendered, /GROK_HOME/);
-    assert.match(rendered, /trail badge --markdown/);
+    assert.match(rendered, /vapor trail --version/);
+    assert.ok(rendered.includes(tag.slice(1) + ' or later'));
+    assert.match(rendered, /vapor trail sync\s+vapor trail list --limit 5/);
+    assert.match(rendered, /vapor trail badge --markdown/);
+    assert.match(rendered, /vapor trail fuel --exchange EXCHANGE_ID/);
+    const standalone = rendered.replaceAll('vapor trail ', '');
+    assert.match(standalone, /trail fuel --exchange EXCHANGE_ID/);
+    assert.match(standalone, /trail badge --markdown/);
   }
 });
 

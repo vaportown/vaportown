@@ -224,8 +224,8 @@
   "site.grok-trail": {
     "assessment": "supported",
     "date": "2027-01-02",
-    "evidence": "Trail 0.6.27 at 57b29238. Vapor ee419478 reported Trail 0.6.24. The source build 8b5ede83 reported 0.6.27. In disposable homes, ran the standalone sync with missing usage and again with a receipt, repeated the sync, tested a Vapor login with no default Grok folder, listed the exchange, and generated the Markdown. A tiny Grok 4.7 call and an unpriced Grok 5 Beta call both sent spend=0.00 and h=grok. Verified the $200 default, the priced subtotal, the SVG text, and its accessible name with Grok alone and in mixed results. The browser ran setup and opened badges at 320 to 1440 pixels. The direct link fit the viewport and the image retained its intrinsic 520 by 148 size.",
-    "fingerprint": "b2b572d994e4caedaa4cc142f00412ad666621f15f88f6d3d3daf3361e81d1f3"
+    "evidence": "Trail 0.6.27 at 57b29238. Vapor ee419478 reported Trail 0.6.24. The source build 1caf8a6d bundled the published 0.6.27 executable byte for byte. Used vapor trail with that bundle and trail with the standalone download. For Grok 4.7 and 5 Beta, both found one exchange and returned the same badge, call counts, and fuel with discovery and with an explicit folder. In disposable homes, ran the standalone sync with missing usage and again with a receipt, repeated the sync, tested a Vapor login with no default Grok folder, listed the exchange, and generated the Markdown. A tiny Grok 4.7 call and an unpriced Grok 5 Beta call both sent spend=0.00 and h=grok. Verified the $200 default, the priced subtotal, the SVG text, and its accessible name with Grok alone and in mixed results. The browser ran setup and opened badges at 320 to 1440 pixels. The direct link fit the viewport and the image retained its intrinsic 520 by 148 size.",
+    "fingerprint": "573721df65f4279a3d3171d89ce2cf57eb9b82385004ea95a66a524047e2f1e2"
   },
   "site.local-connections": {
     "assessment": "supported",

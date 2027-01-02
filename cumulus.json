@@ -3009,13 +3009,18 @@
       "review": "Compare the tagged download with the source build. Check the version, both login choices, and the model list for each profile. Try 4.7, both releases, a missing model, and additional usage. Verify the links, recovery steps, and commands in HTML and Markdown."
     },
     "site.grok-trail": {
-      "statement": "Standalone Trail 0.6.27 discovers Grok Build sessions in Vapor profiles and accepts one login’s sessions folder. Vapor 0.8.28 bundles Trail 0.6.24. The badge uses the names of the clients in the receipt and identifies a Grok-only receipt as Grok Build. The amount is the API value of priced calls. Trail uses a $200 plan fee unless one is supplied.",
+      "statement": "Trail 0.6.27 discovers Grok Build sessions in Vapor profiles and accepts one login’s sessions folder. Vapor 0.8.28 bundles Trail 0.6.24. The source build bundles Trail 0.6.27. Use vapor trail with the bundle or trail with a standalone installation. The badge uses the names of the clients in the receipt and identifies a Grok-only receipt as Grok Build. The amount is the API value of priced calls. Trail uses a $200 plan fee unless one is supplied.",
       "maxAgeDays": 30,
       "sources": [
         {
           "repository": "vapor-grok",
           "path": "scripts/stage-trail.sh",
           "line": "version=0.6.24"
+        },
+        {
+          "repository": "vapor-grok-source",
+          "path": "scripts/stage-trail.sh",
+          "line": "version=0.6.27"
         },
         {
           "repository": "trail-grok",
@@ -3085,7 +3090,7 @@
           "path": "tests/site.test.mjs",
           "range": {
             "start": "test('Grok history names the standalone Trail version and the sessions folder in both formats', async () => {",
-            "end": "assert.match(rendered, /trail badge --markdown/);"
+            "end": "assert.match(standalone, /trail badge --markdown/);"
           }
         }
       ],
@@ -3102,7 +3107,11 @@
         "label: \"Grok Build\"",
         "The badge adds up priced calls",
         "Run the default sync to include Grok",
-        "To sync one Grok Build login"
+        "To sync one Grok Build login",
+        "Grok Build sessions need",
+        "If Vapor reports",
+        "Use the exchange ID from",
+        "For standalone Trail, run"
       ],
       "terms": [
         "trail sync --grok",
@@ -3110,7 +3119,7 @@
         "trail badge",
         "h=grok"
       ],
-      "review": "Run the published Trail binary with a disposable Grok receipt. Try a Vapor profile without a default Grok folder. Check sync twice and with missing usage. Compare the badge URL and SVG with the clients in the receipt, including mixed names. Verify the standalone version and folder in both guides and their Markdown. Compare a tiny priced call with a call that has no rate. Confirm the fee default and the label that qualifies the subtotal."
+      "review": "Run the published Trail binary with a disposable Grok receipt. Try a Vapor profile without a default Grok folder. Check sync twice and with missing usage. Compare the badge URL and SVG with the clients in the receipt, including mixed names. Verify both versions and the sessions folder in HTML and Markdown. With each installation, sync, list, preview a badge, and check the same exchange’s cost. Compare a tiny priced call with a call that has no rate. Confirm the fee default and the label that qualifies the subtotal."
     },
     "site.opencode-models": {
       "statement": "Vapor shows the installed release’s OpenRouter suggestions offline. After sign-in it can list the available suggestions. Local OpenCode uses an installed Ollama model that supports tools and at least 16,384 context tokens.",

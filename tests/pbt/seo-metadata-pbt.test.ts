@@ -148,12 +148,12 @@ describe("what search engines and agents read", () => {
     await fc.assert(fc.asyncProperty(fc.array(fc.constantFrom(...ids), { maxLength: 14 }), async tokens => {
       const labels = [...new Set(tokens)].map(id => names[id]);
       const expected = labels.length ? labels.join(" · ") : "Claude Code · Codex · Antigravity";
-      const h = ["<script>", "opencode", ...tokens.map(id => ` ${id.toUpperCase()} `), "constructor"].join(",");
+      const h = ["<ScRiPt>", "opencode", ...tokens.map(id => ` ${id.toUpperCase()} `), "constructor"].join(",");
       const qs = new URLSearchParams({ h });
       const res = handleTrailBadgeRequest(new Request(`https://vapor.town/api/trail/badge.svg?${qs}`));
       const svg = await res.text();
       assert.ok(svg.includes(`>${expected}</text>`), expected);
-      assert.doesNotMatch(svg, /<script>|opencode|constructor/);
+      assert.doesNotMatch(svg, /<script\b|opencode|constructor/i);
     }));
   });
 
