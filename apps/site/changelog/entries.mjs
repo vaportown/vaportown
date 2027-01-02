@@ -46,8 +46,8 @@ export const entries = [
     product: 'browser', version: '0.18.2', released: '2027-01-01', published: '2027-01-02',
     slug: 'browser-pending-scroll',
     title: 'Wait for a site request before scrolling',
-    summary: 'Standalone Vapor Browser waits if a page starts a request while an agent prepares to scroll. If the request succeeds in time, the page scrolls once.',
-    detail: 'During a site read, the wait and the scroll share a five-second limit. A rate limit stops the scroll and preserves the site’s wait time. If the read stops with `pending_site_request`, add `--recover` to the original command with the same key to retrieve its result without repeating the read.',
+    summary: 'During a site read, standalone Vapor Browser can wait for a request that starts before a scroll. A successful response lets the page scroll once.',
+    detail: 'Browser waits up to five seconds before each scroll. A new request doesn’t restart the timer. A rate limit stops the scroll and preserves the site’s wait time. If the read stops with `pending_site_request`, add `--recover` to the original command with the same key to retrieve its result without repeating the read.',
     guide: '/docs/vapor-browser#commands', action: 'Find the Browser commands',
   },
   {

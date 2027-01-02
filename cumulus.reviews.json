@@ -188,8 +188,8 @@
   "site.changelog": {
     "assessment": "supported",
     "date": "2027-01-02",
-    "evidence": "Compared 39 notes with 36 public release tags, downloads and UTC dates. Verified Field conflicts, retries and 32 versus 33 files in Vapor 0.8.28. Tested Grok with a simulated login, Trail with synthetic usage and batch limits, and Grid +4 versus +5 with a simulated GitHub read limit. Checked Browser 0.18.2 against the tagged scroll tests. Compared desktop build 2 with build 1 and the companion notice. Verified filters, expansion, release pages, metadata, Markdown, RSS and sitemap at phone and desktop widths.",
-    "fingerprint": "7591f47915d148e2e270c096305e5a4a56fe22429b6989123c022fc9522d8669"
+    "evidence": "Compared 39 notes with 36 public release tags, downloads, and UTC dates. Verified Field conflicts, retries and 32 versus 33 files in Vapor 0.8.28. Tested Grok with a simulated login, Trail with synthetic usage and batch limits, and Grid +4 versus +5 with a simulated GitHub read limit. Checked Browser 0.18.2 against the tagged scroll tests and WebKitScroll.swift. The five seconds apply to preparation before each site read scroll. The page can take longer to settle. Compared desktop build 2 with build 1 and the companion notice. Verified filters, expansion, release pages, metadata, Markdown, RSS, and sitemap at phone and desktop widths.",
+    "fingerprint": "0acf97593daf6821657828f8cf87093ac2f92991eaa4daeec6fc14fda8623f25"
   },
   "site.field-history": {
     "assessment": "supported",
