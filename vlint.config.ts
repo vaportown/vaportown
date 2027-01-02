@@ -55,9 +55,19 @@ export default defineConfig({
     "coral-return": {
       url: "/coral", views: ["desktop", "narrow"],
       async steps(page) {
-        await page.locator("#cover-3").check();
+        const headerLink = page.locator(".head nav > a:last-child");
+        async function expectLink(fragment: string) {
+          // The phone header hides absolute HTTPS links. Loopback uses HTTP.
+          if (!(await headerLink.isVisible()) || (await headerLink.getAttribute("href")) !== fragment)
+            throw Error("Keep the Coral header link visible with a fragment-only href.");
+        }
+        const selected = page.locator("#cover-3");
+        await selected.check();
+        const pattern = "#coral=" + await selected.getAttribute("value");
+        await expectLink(pattern);
         await page.locator(".bookplate [data-open-coral]").click();
         await page.locator("#coral-app[data-ready=true]").waitFor();
+        await expectLink("#cover");
         const recipe = page.url();
         await page.locator(".skip").press("Enter");
         if (page.url() !== recipe || !(await page.locator("#main:focus").count()))
@@ -67,7 +77,14 @@ export default defineConfig({
         await page.goBack();
         await page.locator(".jacket").waitFor();
         if (await page.locator("dialog:modal").count()) throw Error("Back left a modal open.");
+        await expectLink(pattern);
         await page.locator("#cover-2").check();
+        await headerLink.click();
+        await page.locator("#studio").waitFor();
+        await expectLink("#cover");
+        await headerLink.click();
+        await page.locator(".jacket").waitFor();
+        await expectLink("#coral=" + await page.locator("#cover-2").getAttribute("value"));
       },
     },
     grid: "/grid",

@@ -12,7 +12,8 @@ function selectPrint() {
     const view = Number(link.dataset.openCoral);
     link.hash = recipe + (view ? '&view=' + view : '') + (view === 2 ? '&face=4' : '');
   }
-  if (!cover.hidden) nav.hash = recipe;
+  // Assigning .hash would expand the link to an absolute HTTPS URL, which the phone header hides.
+  if (!cover.hidden) nav.setAttribute('href', recipe);
 }
 
 async function load() {
@@ -38,7 +39,7 @@ async function visit() {
   cover.hidden = open;
   studio.hidden = !open;
   nav.textContent = open ? 'Prints' : 'Open studio';
-  nav.hash = open ? '#cover' : '#coral=' + selected();
+  nav.setAttribute('href', open ? '#cover' : '#coral=' + selected());
   if (!open) return;
   if (!instance) {
     instance = load().catch(() => {
