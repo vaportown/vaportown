@@ -260,7 +260,7 @@
   "site.source-license": {
     "assessment": "supported",
     "date": "2027-01-02",
-    "evidence": "Compared the CLI, Mac and iPhone, website and relay, Grid, Trail, and Coral v0.1.2 licenses with the MIT grant. Browser uses FSL-1.1-MIT. The site tests covered the product and guide links, the pricing notices, and the release pages’ repository and tag. The built Worker served the website license unchanged. The Coral footer points to its release license.",
+    "evidence": "Compared the CLI, Mac and iPhone, website and relay, Grid, Trail, and Coral v0.2.0 licenses with the MIT grant. Browser uses FSL-1.1-MIT. The site tests covered the product and guide links, the pricing notices, and the release pages’ repository and tag. The built Worker served the website license unchanged. The Coral footer links to v0.2.0. Its license matches the attested package and the copy in the built site.",
     "fingerprint": "85ec2274f11078aea3d1f5d0158d4abb1207a6820b6ac83541766fa5a2143e77"
   },
   "site.trail-coverage": {

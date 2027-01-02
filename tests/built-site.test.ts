@@ -270,7 +270,10 @@ it("prints every Coral swatch through the versioned engine behind the Worker", a
     assert.equal(source.equals(Buffer.from(bytes)), true, name);
     return bytes;
   };
-  await Promise.all(["studio/controller.mjs", "studio/style.css", "semantic/search.mjs", "semantic/patterns.bin"].map(asset));
+  await Promise.all([
+    "studio/controller.mjs", "studio/style.css", "studio/export.mjs", "studio/page.mjs",
+    "studio/sheet.mjs", "lib/font.mjs", "semantic/search.mjs", "semantic/patterns.bin",
+  ].map(asset));
   const engine = createEngine(await asset("lib/coral.wasm"), await asset("lib/coral.bin"));
   const samples = elements(parse(cover), "input").filter(node => attribute(node, "name") === "sample");
   const tokens = new Set(samples.map(node => attribute(node, "value")!));

@@ -59,6 +59,7 @@ const body = `<div class="page" id="cover">
   <section class="imprint">
     <h2>Inside Coral</h2>
     <p>Start with one of 16 motifs or import an image. Drag across the map to mix four patterns. Pick a symmetry, adjust the inks, and play a loop. The model runs on your device. Your prompts and images stay there.</p>
+    <p>To try the print on a page, edit the title in Poster and choose Web page in Export. The HTML file holds the background, border, five inks, and display font. Open it offline or print it.</p>
     <p>Inspired by Sarah Constantin’s <a href="https://sarahconstantin.substack.com/p/a-new-grammar-of-ornament">A New “Grammar of Ornament”</a>. Read <a href="${docs}/model.md">how the model works</a> or <a href="${source}/releases/tag/v${version}">download Coral ${version}</a>.</p>
   </section>
 </div>
@@ -79,6 +80,7 @@ ${prints.map(({name,token}) => '- [' + name + '](/coral#coral=' + token + ')').j
 
 - Choose Pattern for a repeating background, Border for a strip, or Motif for a single mark. Export SVG, PNG, or CSS.
 - Choose Type to make a display face. Use Poster for a cover. Play a loop and export an animated PNG.
+- Choose Export → Web page to put the pattern, border, and font in one HTML file. Edit the title and subtitle in Poster before exporting.
 - Choose 3D for a vase, sphere, or cloth. Open the same pattern on [npc.ing](https://npc.ing/#coral=${prints[0].token}) or [the.rip](https://the.rip/#coral=${prints[0].token}), or export a GLB or texture set. If npc.ing asks for a password, sign in and reopen the print.
 
 Read the [design guide](${docs}/design.md), [material API](${docs}/materials.md), and [model notes](${docs}/model.md). [Download Coral ${version}](${source}/releases/tag/v${version}) under the [MIT license](${source}/blob/v${version}/LICENSE).
