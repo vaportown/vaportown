@@ -1,7 +1,7 @@
 // Checks the built site. Run: node --test tests/site.test.mjs
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readlink, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -12,7 +12,7 @@ import sharp from 'sharp';
 import { SaxesParser } from 'saxes';
 import { parseHostedBoards, previewField } from '../packages/contracts/src/hosted-field.ts';
 import { sampleBoard } from '../apps/site/figures/field-board.mjs';
-import { macDownload } from '../apps/site/mac-release.mjs';
+import { macAppcast, macDownload } from '../apps/site/mac-release.mjs';
 import { entries } from '../apps/site/changelog/entries.mjs';
 import { posts } from '../apps/site/blog/posts.mjs';
 import { elements, text as contents } from './support/html.ts';
@@ -686,7 +686,114 @@ test('each Mac download offers the disk image and system requirements', async ()
     assert.equal(elements(row, 'a').length, 1);
     assert.match(contents(row), /Apple silicon · macOS 15 or later/);
   }
+  const preview = elements(parse(home), 'header').find(node => attr(node, 'class') === 'mac-tools');
+  assert.ok(preview);
+  assert.ok(elements(preview, 'a').some(link => attr(link, 'href') === macDownload));
   assert.ok((await file('index.md')).includes('](' + macDownload + ')'));
+  assert.equal(new URL('appcast.xml', macDownload).href, macAppcast);
+});
+
+// spec[ref spec.describe.only-shipped]
+test('the Mac guides explain how to return to a draft and review it before starting', async () => {
+  for (const path of ['docs', 'docs/mac-app']) {
+    for (const guide of [text(html.get('/' + path)), await file(path + '.md')]) {
+      assert.match(guide, /Return adds a line/);
+      assert.match(guide, /Review prompt/);
+      assert.match(guide, /Cmd\+Tab/);
+    }
+  }
+  const mac = text(html.get('/docs/mac-app'));
+  assert.match(mac, /Review prompt.*Start session/);
+  assert.match(mac, /Review in terminal/);
+  for (const guide of [mac, await file('docs/mac-app.md')]) {
+    assert.match(guide, /town\.vapor\.app/);
+    assert.match(guide, /town\.vapor\.mac/);
+    assert.match(guide, /Open Vapor at login/);
+    assert.match(guide, /backup folder/);
+    assert.match(guide, /Keep your current app and service in place/);
+    assert.match(guide, /Nearby sessions/);
+    assert.match(guide, /desktop service doesn’t support Cloud Relay/);
+    assert.match(guide, /open the same pane in Rex/);
+    assert.match(guide, /Install update.*opens the update window/);
+    assert.match(guide, /switch notice links to this guide and leaves the companion in place/);
+    assert.ok(guide.indexOf('Keep your current app') < guide.indexOf('Open Vapor at login'));
+  }
+  assert.ok(elements(parse(html.get('/docs/mac-app')), 'h2').some(node => attr(node, 'id') === 'switch'));
+  assert.ok(html.get('/docs/mac-app').includes('href="/docs#remote"'));
+  assert.ok(html.get('/docs').includes('href="/docs/mac-app#switch"'));
+  assert.match(text(html.get('/docs')), /Add Remote Host/);
+  assert.doesNotMatch(mac, /Press Enter to start the session/);
+});
+
+test('Mac setup checks for an existing copy before telling anyone to move the app', async () => {
+  for (const guide of [html.get('/docs'), await file('docs.md')]) {
+    const link = guide.indexOf('/docs/mac-app#switch');
+    const move = guide.indexOf('drag Vapor to Applications');
+    assert.ok(link >= 0 && link < move);
+    assert.match(guide.slice(0, move), /If Finder asks to replace Vapor, cancel/);
+  }
+  for (const guide of [html.get('/docs/mac-app'), await file('docs/mac-app.md')]) {
+    assert.match(guide, /Finish work in open tabs/);
+    assert.match(guide, /Leave any custom command alone/);
+    assert.match(guide, /only when the path starts with/);
+    const check = guide.indexOf('setup before installing');
+    assert.ok(check >= 0 && check < guide.indexOf('drag Vapor to Applications'));
+  }
+});
+
+test('the Browser instructions preserve the companion link and leave other commands alone', async t => {
+  const block = elements(parse(html.get('/docs/mac-app')), 'code')
+    .map(contents).find(s => s.includes('apps=/Applications')).trim();
+  assert.ok((await file('docs/mac-app.md')).includes(block));
+  const home = await mkdtemp(join(tmpdir(), 'vapor browser '));
+  t.after(() => rm(home, { recursive: true, force: true }));
+  const bin = join(home, '.local/bin');
+  const browser = 'VaporBrowser.app/Contents/MacOS';
+  const standalone = join(home, 'Applications', browser);
+  const bundled = join(home, 'Applications/Vapor.app/Contents/Helpers', browser);
+  const link = join(bin, 'vapor-browser');
+  const saved = link + '.companion';
+  const old = join(bundled, 'vapor-browser');
+  const target = join(standalone, 'vapor-browser');
+  for (const dir of [bin, standalone, bundled]) await mkdir(dir, { recursive: true });
+  const run = (expected = 0) => {
+    const result = spawnSync('/bin/sh', ['-c', block.replace('apps=/Applications', 'apps="$HOME/Applications"')], {
+      env: { HOME: home, PATH: bin + ':/usr/bin:/bin' }, encoding: 'utf8',
+    });
+    assert.equal(result.status, expected, result.stderr);
+  };
+
+  await writeFile(old, 'companion', { mode: 0o755 });
+  await symlink(old, link);
+  run(); // Nothing installed yet.
+  assert.equal(await readlink(link), old);
+  await writeFile(target, 'standalone', { mode: 0o755 });
+  await symlink('missing', saved);
+  run(); // A broken backup must also be preserved.
+  assert.equal(await readlink(link), old);
+  assert.equal(await readlink(saved), 'missing');
+  await rm(saved);
+  const fail = join(bin, 'ln');
+  await writeFile(fail, '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  run(1);
+  assert.equal(await readlink(link), old);
+  await rm(fail);
+  run();
+  assert.equal(await readlink(link), target);
+  assert.equal(await readlink(saved), old);
+  await rename(join(home, 'Applications/Vapor.app'), join(home, 'Backup.app'));
+  assert.equal(await readFile(link, 'utf8'), 'standalone');
+
+  await rm(link);
+  await rm(saved);
+  await writeFile(link, 'custom command', { mode: 0o755 });
+  run();
+  assert.equal(await readFile(link, 'utf8'), 'custom command');
+  await rm(link);
+  await symlink(join(home, 'Backup.app/Contents/Helpers', browser, 'vapor-browser'), link);
+  run();
+  assert.equal(await readFile(link, 'utf8'), 'companion');
+  await assert.rejects(readlink(saved), { code: 'ENOENT' });
 });
 
 test('Vapor pages and text downloads keep setup independent of release history', async () => {

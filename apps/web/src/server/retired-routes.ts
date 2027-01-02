@@ -7,7 +7,7 @@
 
 import { trimSlashes } from "@vaportown/contracts";
 
-import { macAppcast } from "../../../site/mac-release.mjs";
+import { macAppcast, macDownload } from "../../../site/mac-release.mjs";
 import { posts } from "../../../site/blog/posts.mjs";
 
 const BLOG = new Set(["/blog", ...posts.map(({ slug }) => "/blog/" + slug)]);
@@ -22,8 +22,6 @@ const to = (address: string, status: 302 | 308 = 308): Answer => ({ kind: "redir
 const gone = (page = "/removed"): Answer => ({ kind: "gone", status: 410, page });
 const MISSING: Answer = { kind: "gone", status: 404, page: "/404" };
 
-/** Keep the download used by the older app independent from the desktop channel. */
-const MAC_DMG = "https://github.com/vaportown/vapor-mac/releases/download/v0.14.114/Vapor-0.14.114-macos.dmg";
 const GITHUB = "https://github.com/vaportown";
 /** The home of the subscription benchmarks. */
 const SUBSCRIPTIONS = "https://aicharts.io/subscriptions";
@@ -55,7 +53,7 @@ const RULES: readonly (readonly [RegExp, Answer])[] = [
   [/^\/(theme\.js|music-loader\.mjs)$/, KEEP],
   // Moved. From here on, capital letters and a trailing slash don't matter.
   [/^\/install\.sh$/i, to("https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh", 302)],
-  [/^\/download\/mac\.dmg$/i, to(MAC_DMG, 302)],
+  [/^\/download\/mac\.dmg$/i, to(macDownload, 302)],
   [/^\/mac\/appcast\.xml$/, to(macAppcast, 302)],
   [/^\/tokenmaxxing$/i, to("https://docs.google.com/presentation/d/15IfU0Yo7C-wUXgIh9WW4IImTUCrpU2bywcH2fizRC0k/edit?usp=sharing", 302)],
   [/^\/app(\/index\.html)?$/i, to("/docs/mac-app", 302)], // These addresses belonged to the 0.7 Mac app.

@@ -31,7 +31,6 @@ const WITHDRAWALS = "application/vnd.vapor.withdrawals+json";
 export const UPDATE_PRODUCTS = ["vapor", "vapor-mac", "vapor-browser", "vapor-ios"] as const;
 export type UpdateProduct = (typeof UPDATE_PRODUCTS)[number];
 const CHANNELS = ["stable", "beta"] as const;
-const SPARKLE_PRODUCTS: ReadonlySet<string> = new Set(["vapor-mac", "vapor-browser"]);
 const OSES = ["macos", "linux", "ios"] as const;
 const ARCHES = ["x86_64", "aarch64"] as const;
 const INSTALLS = ["script", "brew", "npm", "pip", "dmg", "sparkle", "appstore", "testflight", "source", "unknown"] as const;
@@ -338,7 +337,11 @@ export async function handleUpdateCheckRequest(request: Request, deps: UpdateChe
     });
   }
 
-  const loaded = await loadReleases(deps, policy.repo);
+  // The retired companion and iOS share a repository. Never offer the
+  // last companion binary or a cached iOS release as a desktop upgrade.
+  const loaded = product === "vapor-mac"
+    ? { fetchedAt: deps.now(), releases: [] }
+    : await loadReleases(deps, policy.repo);
   if (!loaded) {
     // Clients fall back to GitHub's releases/latest when this endpoint cannot answer.
     return json({ error: "release lookup unavailable" }, 503, { "cache-control": "no-store", "retry-after": "300" });
@@ -358,7 +361,7 @@ export async function handleUpdateCheckRequest(request: Request, deps: UpdateChe
             product !== "vapor-ios" && latest.manifestAsset
               ? `${download}/${latest.manifestAsset}`
               : null,
-          ...(SPARKLE_PRODUCTS.has(product)
+          ...(product === "vapor-browser"
             ? { appcastUrl: latest.appcastAsset ? `${download}/${latest.appcastAsset}` : null }
             : {}),
           notesUrl: `https://github.com/${policy.repo}/releases/tag/${latest.tag}`,
@@ -370,6 +373,9 @@ export async function handleUpdateCheckRequest(request: Request, deps: UpdateChe
     minSupported: policy.minSupported,
     checkedAt: new Date(loaded.fetchedAt).toISOString(),
   };
+  if (product === "vapor-mac") {
+    body.migrationUrl = "https://vapor.town/docs/mac-app#switch";
+  }
   if (product === "vapor-ios") {
     // spec[impl identity.free.no-sales]
     body.iosPurchaseLinkEnabled = false;
