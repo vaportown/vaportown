@@ -3182,6 +3182,15 @@
         "site.grok-login"
       ]
     },
+    "site.grok-download-billing": {
+      "repository": "vapor-grok",
+      "path": "crates/vapor-providers/src/grok.rs",
+      "before": "m.pay_as_you_go.mode != \"disabled\"",
+      "after": "m.pay_as_you_go.mode == \"unlimited\"",
+      "expect": [
+        "site.grok-login"
+      ]
+    },
     "site.grok-download-control": {
       "repository": "vapor-grok",
       "path": "crates/vapor-providers/src/grok.rs",
@@ -3201,8 +3210,17 @@
     "site.grok-overage": {
       "repository": "vapor-grok-source",
       "path": "crates/vapor-providers/src/grok.rs",
-      "before": "\"disabled\" => None,",
-      "after": "\"disabled\" | \"unlimited\" => None,",
+      "before": "limit <= 100 && used <= limit",
+      "after": "limit <= 101 && used <= limit",
+      "expect": [
+        "site.grok-login"
+      ]
+    },
+    "site.grok-refresh": {
+      "repository": "vapor-grok-source",
+      "path": "crates/vapor/src/command/harness_refresh.rs",
+      "before": "RefreshedLogin::ROUTE,",
+      "after": "\"/v1/snapshot\",",
       "expect": [
         "site.grok-login"
       ]
@@ -3478,8 +3496,26 @@
     },
     "site.grok-billing": {
       "path": "apps/site/pages/docs.md",
-      "before": "or pay-as-you-go is on",
-      "after": "or pay-as-you-go is off",
+      "before": "monthly limit on additional usage",
+      "after": "balance left for additional usage",
+      "expect": [
+        "site.grok-login"
+      ],
+      "kind": "document"
+    },
+    "site.grok-refresh-owner": {
+      "path": "apps/site/pages/docs.md",
+      "before": "you or your agent can also refresh Grok",
+      "after": "only you can refresh Grok",
+      "expect": [
+        "site.grok-login"
+      ],
+      "kind": "document"
+    },
+    "site.grok-refresh-command": {
+      "path": "apps/site/pages/docs.md",
+      "before": "vapor harness refresh grok",
+      "after": "vapor harness refresh codex",
       "expect": [
         "site.grok-login"
       ],

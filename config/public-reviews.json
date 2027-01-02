@@ -218,8 +218,8 @@
   "site.grok-login": {
     "assessment": "supported",
     "date": "2027-01-02",
-    "evidence": "Compared the new CLI note with the tagged provider at ee419478 and the source build at 1caf8a6d. Checked the two sign-in choices and ran nine model lists through both parsers. The download requires Grok 5 Beta. The source also accepts 4.7 and prefers 5 Beta when both appear. A simulated client started 5 Beta and refused 4.7 alone, unknown usage or pay-as-you-go before sending. Verified the commands, billing recovery and guide link in HTML and Markdown. No live login.",
-    "fingerprint": "19981e115604529137910fe302f8c91e10226a11666cc1b1723b6b34f316fecf"
+    "evidence": "Compared the unified CLI check and both sign-in choices with Grok Build 2.0.31. Vapor 0.8.28 at ee419478 requires 5 Beta and pay-as-you-go off. At ed074e12 the launch check requires room and compares the total cap in cents. Two synthetic logins kept their own models and limits. The packaged CLI selected 4.7, selected 5 Beta when listed, accepted additional usage off or capped at $1, and stopped at $1.01, unlimited usage, or a full allowance. A running session refreshed Grok. Verified the commands, billing links, and recovery steps in HTML, Markdown, and the agent reference. A browser followed the setup link at four widths.",
+    "fingerprint": "2d4d96ef6d0326aa9f6803000868fe860a927d12e8d54a69ef8e7ca5b8b65389"
   },
   "site.grok-trail": {
     "assessment": "supported",

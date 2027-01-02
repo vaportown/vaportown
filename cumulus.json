@@ -2945,9 +2945,18 @@
       "review": "Check when Vapor reopens a conversation on a second login and when the next client receives a handoff. Compare the last check in the switch model with the code that redirects input. Check the final 4 MiB at the old length, new Claude turns, queued notices, and the Codex rewrite with the same length and modification time. Run both terminal examples and check the result in HTML and Markdown."
     },
     "site.grok-login": {
-      "statement": "Vapor 0.8.28 requires Grok 5 Beta. A source build starts the newest supported Grok release on the selected login. Both paths require the unified CLI and a subscription with pay-as-you-go off.",
+      "statement": "Both paths require the unified CLI and room in the subscription allowance. Vapor 0.8.28 requires Grok 5 Beta and pay-as-you-go off. The source build picks the newest supported release on the login, accepts a verified monthly cap of $1 or less, and lets an agent refresh Grok.",
       "maxAgeDays": 30,
       "sources": [
+        {
+          "repository": "vapor-grok",
+          "path": "crates/vapor-providers/src/grok.rs",
+          "range": {
+            "start": "fn usage(bytes: &[u8], now: u64, email: String) -> Result<Reading, String> {",
+            "end": "let days = match m.period.as_str() {"
+          },
+          "url": "https://github.com/vaportown/vapor/releases/tag/v0.8.28"
+        },
         {
           "repository": "vapor-grok",
           "path": "crates/vapor-providers/src/grok.rs",
@@ -2970,10 +2979,19 @@
           "repository": "vapor-grok-source",
           "path": "crates/vapor-providers/src/grok.rs",
           "range": {
-            "start": "fn usage(bytes: &[u8], now: u64, email: String, release: GrokRelease) -> Result<Reading, String> {",
+            "start": "fn billing_hold(extra: AdditionalUsage) -> Option<&'static str> {",
             "end": "Some(release) if saw_offer => ProbeError::NotListed(release),"
           },
-          "url": "https://docs.grok.com/build/agents-window/help/account-and-billing/overages"
+          "url": "https://docs.grok.com/x-subscription/spending-caps"
+        },
+        {
+          "repository": "vapor-grok-source",
+          "path": "crates/vapor/src/command/harness_refresh.rs",
+          "range": {
+            "start": "pub(super) async fn run(provider: ProviderKind, json: bool) -> Result<i32, String> {",
+            "end": "Ok(i32::from(!complete))"
+          },
+          "url": "https://docs.grok.com/build/cli/reference"
         },
         {
           "path": "tests/site.test.mjs",
@@ -2995,7 +3013,11 @@
         "Sign in with Grok",
         "vapor harness status",
         "vapor grok",
-        "pay-as-you-go is on",
+        "The linked download requires pay-as-you-go off",
+        "monthly limit on additional usage",
+        "total monthly limit",
+        "you or your agent can also refresh Grok",
+        "vapor harness refresh grok",
         "Start Claude Code, Codex, Antigravity",
         "A coding client. Use Claude Code",
         "Grok Build |"
@@ -3006,7 +3028,7 @@
         "Grok 5 Beta",
         "vapor grok"
       ],
-      "review": "Compare the tagged download with the source build. Check the version, both login choices, and the model list for each profile. Try 4.7, both releases, a missing model, and additional usage. Verify the links, recovery steps, and commands in HTML and Markdown."
+      "review": "Compare the tagged download with the source build. Check both sign-in choices, 4.7, both releases, and a missing model. Refresh disabled, $1, $1.01, and unlimited additional usage. Compare the total cap with the amount left. Verify links and commands in HTML and Markdown."
     },
     "site.grok-trail": {
       "statement": "Trail 0.6.27 discovers Grok Build sessions in Vapor profiles and accepts one login’s sessions folder. Vapor 0.8.28 bundles Trail 0.6.24. The source build bundles Trail 0.6.27. Use vapor trail with the bundle or trail with a standalone installation. The badge uses the names of the clients in the receipt and identifies a Grok-only receipt as Grok Build. The amount is the API value of priced calls. Trail uses a $200 plan fee unless one is supplied.",
