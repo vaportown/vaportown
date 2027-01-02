@@ -372,7 +372,10 @@ test('Grok setup distinguishes the download and source build in both formats', a
     assert.match(rendered, /Grok 4\.7.*source/i);
     assert.match(rendered, /vapor harness login grok/);
     assert.match(rendered, /Sign in with Grok\b.*Sign in with Grok Build/);
-    assert.match(rendered, /pay-as-you-go/);
+    assert.match(rendered, /The linked download requires pay-as-you-go off/);
+    assert.match(rendered, /source build also accepts.*\$1 or less/i);
+    assert.match(rendered, /vapor harness refresh grok/);
+    assert.match(rendered, /total monthly limit/);
     assert.match(rendered, /vapor grok/);
     assert.match(rendered, /Read again/);
   }

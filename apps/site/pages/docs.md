@@ -644,7 +644,15 @@ Run `vapor harness status` to see the last reading. To start a session in your p
 vapor grok
 ```
 
-Vapor stops before sending a prompt if the model is missing, the usage limit is unknown, or pay-as-you-go is on. Check [Grok billing](https://grok.com/dashboard/billing). Turning off Auto Top-up can leave [prepaid credit](https://docs.grok.com/x-subscription/prepaid-balance) available. After you turn off pay-as-you-go, open **Usage**, select the login, and choose **Read again**.
+Vapor starts only if your login offers the model and has room in its weekly or monthly allowance. The linked download requires pay-as-you-go off. The source build also accepts a [monthly limit on additional usage](https://docs.grok.com/x-subscription/spending-caps) of $1 or less.
+
+Check the total monthly limit in [Grok billing](https://grok.com/dashboard/billing). Having $1 left on a larger limit doesn’t qualify. A request that runs past your allowance can use [prepaid credit](https://docs.grok.com/x-subscription/prepaid-balance) even with Auto Top-up off.
+
+After a change, open **Usage**, select the login, and choose **Read again**. With the source build, you or your agent can also refresh Grok from the terminal.
+
+```sh
+vapor harness refresh grok
+```
 
 ## Subscriptions and local connections {#connections}
 
