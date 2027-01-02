@@ -27,7 +27,7 @@ const GITHUB = "https://github.com/vaportown";
 const SUBSCRIPTIONS = "https://aicharts.io/subscriptions";
 
 /** Pages that another spelling or a trailing slash leads back to. */
-const PAGES = new Set(["/", "/changelog", "/docs", "/docs/mac-app", "/docs/git-worktrees-for-coding-agents", "/field", "/trail", "/grid", "/docs/vapor-browser", "/docs/field", "/docs/grid", "/docs/trail", "/pricing", "/privacy", "/browser", "/account", "/device"]);
+const PAGES = new Set(["/", "/changelog", "/coral", "/docs", "/docs/mac-app", "/docs/git-worktrees-for-coding-agents", "/field", "/trail", "/grid", "/docs/vapor-browser", "/docs/field", "/docs/grid", "/docs/trail", "/pricing", "/privacy", "/browser", "/account", "/device"]);
 /** Kept pages with no Markdown copy. */
 const NO_COPY: Readonly<Record<string, string>> = { "/pricing.md": "/pricing" };
 

@@ -260,8 +260,8 @@
   "site.source-license": {
     "assessment": "supported",
     "date": "2027-01-02",
-    "evidence": "Checked the six current source licenses and the licenses at all 36 release tags. The Mac desktop app links to vapor at desktop-v0.8.28-2. Companion releases link to vapor-mac at their original versions, including 0.14.117 under FSL and 0.14.121 under MIT. Verified the product and guide footers, Pricing links, website license download and license links on all 39 release pages.",
-    "fingerprint": "cab33bdd4fd66594a21b639e9edcaf54211d2bbdf03c402049574d148fbe9bd0"
+    "evidence": "The product and guide tests verified the license links and pricing notices. The six source licenses match MIT, and Browser uses FSL-1.1-MIT. The Worker served the website license byte for byte. The 39 release pages link to licenses at 36 release tags, including the desktop and Companion tags reviewed in #688. The Coral footer links to v0.4.0. Its MIT license matches the attested archive and the copy bundled with the site.",
+    "fingerprint": "4c47f27b7a863c1c92c2e2fc9c4df80bf35af9a25e978683a8d6eca78ab32495"
   },
   "site.trail-coverage": {
     "assessment": "supported",

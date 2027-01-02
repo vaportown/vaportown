@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { build as bundle, transform } from 'esbuild';
 import { blog } from './blog/build.mjs';
 import { cards } from './blog/cards.mjs';
+import { printCoral } from './coral/prints.mjs';
 import sharp from 'sharp';
 import { layer, overlay, pictured, themes, widths } from './terminal/capture.mjs';
 import { marked } from 'marked';
@@ -124,6 +125,7 @@ export async function build(out = join(here, 'dist')) {
   await mkdir(out, { recursive: true });
   await cp(join(here, 'public'), out, { recursive: true });
   await cp(join(here, '../../LICENSE'), join(out, 'LICENSE.txt'));
+  await printCoral(out);
   // Pack the terminal's PNG rows into a transparent layer for the browser.
   await mkdir(join(out, 'terminal'));
   for (const name of pictured) {
@@ -188,7 +190,7 @@ export async function build(out = join(here, 'dist')) {
   await cp(join(here, 'ripple'), join(out, 'ripple'), { recursive: true, filter: (from) => !/\.test\.|README/.test(from) }).catch(() => {});
 
   // Keep both device previews in the initial HTML, within the first-visit budget.
-  for (const name of ['header.js', 'ripple/ripple.js', 'story.js', 'contents.js']) {
+  for (const name of ['header.js', 'coral.js', 'ripple/ripple.js', 'story.js', 'contents.js']) {
     const file = join(out, name);
     const script = await transform(await readFile(file, 'utf8'), { minify: true, format: 'esm', charset: 'utf8' });
     await writeFile(file, script.code);
