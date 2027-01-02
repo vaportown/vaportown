@@ -272,6 +272,7 @@ it("prints every Coral swatch through the versioned engine behind the Worker", a
   };
   await Promise.all([
     "studio/controller.mjs", "studio/style.css", "studio/export.mjs", "studio/page.mjs",
+    "studio/geometry.mjs",
     "studio/sheet.mjs", "studio/variations.mjs", "lib/atlas.mjs", "lib/font.mjs",
     "semantic/search.mjs", "semantic/patterns.bin",
   ].map(asset));

@@ -52,7 +52,7 @@ const body = `<div class="page" id="cover">
       ${open('Set a title', 2)}
     </section>
     <section><h2>Wrap a surface</h2>
-      <p>Turn a vase or drape the print over cloth. Fly a plane on ${scene('the.rip')} or dress a character on ${scene('npc.ing')}. If the viewer asks for a password, sign in and reopen the print.</p>
+      <p>Turn a vase or drape the print over cloth. Save the textured object as a GLB. Fly a plane on ${scene('the.rip')} or dress a character on ${scene('npc.ing')}. If the viewer asks for a password, sign in and reopen the print.</p>
       ${open('Try a material', 4)}
     </section>
   </div>
