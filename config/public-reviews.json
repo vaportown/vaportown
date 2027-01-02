@@ -187,9 +187,9 @@
   },
   "site.changelog": {
     "assessment": "supported",
-    "date": "2027-01-01",
-    "evidence": "Matched all 32 notes to public downloads, tags and UTC dates. Tested Grid batches, runner exclusions and GitHub Actions wait estimates with released Mac binaries and synthetic jobs. Verified Show Fuel and the separate host approval in Vapor for Mac 0.14.121. Checked the standalone Browser 0.18.1 profile filter with synthetic logins. Verified phone and desktop filters, release pages, metadata, Markdown, RSS and sitemap.",
-    "fingerprint": "c2a928e38309b521365adecf76f11333b228af77dfb95873eb6ef28a94df508b"
+    "date": "2027-01-02",
+    "evidence": "Compared 39 notes with 36 public release tags, downloads, and UTC dates. Verified Field conflicts, retries and 32 versus 33 files in Vapor 0.8.28. Tested Grok with a simulated login, Trail with synthetic usage and batch limits, and Grid +4 versus +5 with a simulated GitHub read limit. Checked Browser 0.18.2 against the tagged scroll tests and WebKitScroll.swift. The five seconds apply to preparation before each site read scroll. The page can take longer to settle. Compared desktop build 2 with build 1 and the companion notice. Verified filters, expansion, release pages, metadata, Markdown, RSS, and sitemap at phone and desktop widths.",
+    "fingerprint": "ce4453be773b003b3ebd10bcbbb516d6a8173db9b8c7605948cbec7418e252d5"
   },
   "site.field-history": {
     "assessment": "supported",
@@ -218,14 +218,14 @@
   "site.grok-login": {
     "assessment": "supported",
     "date": "2027-01-02",
-    "evidence": "Vapor ee419478 and source build 8b5ede83. Compared the download’s beta requirement with direct model and effort selection, profile isolation, and the pay-as-you-go check. Verified the unified CLI login choices. Tested 65 catalog permutations, stale access, billing refusal, and new sessions against isolated clients. Confirmed the setup links, commands, and billing recovery in HTML, Markdown, and the full agent reference. No live prompt was sent.",
-    "fingerprint": "fa0e37ddf258ea53c2873b57b8b681cf7ca23d28b7570e490c7eb7dd4b635f28"
+    "evidence": "Compared the new CLI note with the tagged provider at ee419478 and the source build at 1caf8a6d. Checked the two sign-in choices and ran nine model lists through both parsers. The download requires Grok 5 Beta. The source also accepts 4.7 and prefers 5 Beta when both appear. A simulated client started 5 Beta and refused 4.7 alone, unknown usage or pay-as-you-go before sending. Verified the commands, billing recovery and guide link in HTML and Markdown. No live login.",
+    "fingerprint": "19981e115604529137910fe302f8c91e10226a11666cc1b1723b6b34f316fecf"
   },
   "site.grok-trail": {
     "assessment": "supported",
     "date": "2027-01-02",
-    "evidence": "Trail 0.6.27 at 57b29238. Vapor ee419478 reported Trail 0.6.24. The source build 1caf8a6d bundled the published 0.6.27 executable byte for byte. Used vapor trail with that bundle and trail with the standalone download. For Grok 4.7 and 5 Beta, both found one exchange and returned the same badge, call counts, and fuel with discovery and with an explicit folder. In disposable homes, ran the standalone sync with missing usage and again with a receipt, repeated the sync, tested a Vapor login with no default Grok folder, listed the exchange, and generated the Markdown. A tiny Grok 4.7 call and an unpriced Grok 5 Beta call both sent spend=0.00 and h=grok. Verified the $200 default, the priced subtotal, the SVG text, and its accessible name with Grok alone and in mixed results. The browser ran setup and opened badges at 320 to 1440 pixels. The direct link fit the viewport and the image retained its intrinsic 520 by 148 size.",
-    "fingerprint": "573721df65f4279a3d3171d89ce2cf57eb9b82385004ea95a66a524047e2f1e2"
+    "evidence": "Vapor CLI 0.8.28 reported Trail 0.6.24 and rejected --grok. The standalone 0.6.27 download matched the checksum pinned by 1caf8a6d. Tested discovery in a disposable Vapor profile and an explicit sessions folder. Sync updated one exchange when usage arrived. A tiny priced 4.7 call and an unpriced 5 Beta call showed the same rounded amount with different priced counts. Checked 12 badge cases including mixed clients, the default fee and an override. Verified versions, folder, commands and links in HTML and Markdown.",
+    "fingerprint": "897bfd7992a968620a7404151328a62b13fb5970e45263da5f85d4d19a05a9c5"
   },
   "site.local-connections": {
     "assessment": "supported",
@@ -259,9 +259,9 @@
   },
   "site.source-license": {
     "assessment": "supported",
-    "date": "2027-01-01",
-    "evidence": "Verified the product and guide footers, Pricing notices and downloadable site license. All 32 release pages link to the license at their own tag. Checked 30 tagged licenses and the six source branches, including the standalone Browser terms and MIT licenses for Grid and Vapor for Mac.",
-    "fingerprint": "94f4701db15d0a3291085c122b72bd8c04ebf23f48b40d1e7fab8d0c39ad16e3"
+    "date": "2027-01-02",
+    "evidence": "Checked the six current source licenses and the licenses at all 36 release tags. The Mac desktop app links to vapor at desktop-v0.8.28-2. Companion releases link to vapor-mac at their original versions, including 0.14.117 under FSL and 0.14.121 under MIT. Verified the product and guide footers, Pricing links, website license download and license links on all 39 release pages.",
+    "fingerprint": "cab33bdd4fd66594a21b639e9edcaf54211d2bbdf03c402049574d148fbe9bd0"
   },
   "site.trail-coverage": {
     "assessment": "supported",
