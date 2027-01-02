@@ -59,6 +59,7 @@ const body = `<div class="page" id="cover">
   <section class="imprint">
     <h2>Inside Coral</h2>
     <p>Start with one of 16 motifs or import an image. Drag across the map to mix four patterns. Pick a symmetry, adjust the inks, and play a loop. The model runs on your device. Your prompts and images stay there.</p>
+    <p>Type “find similar” to compare a shape with the <a href="${docs}/grammar.md#find-variations">64 studies in the atlas</a>. Try “show channels” to see how each of the eight neural channels changes the pattern.</p>
     <p>To try the print on a page, edit the title in Poster and choose Web page in Export. The HTML file holds the background, border, five inks, and display font. Open it offline or print it.</p>
     <p>Inspired by Sarah Constantin’s <a href="https://sarahconstantin.substack.com/p/a-new-grammar-of-ornament">A New “Grammar of Ornament”</a>. Read <a href="${docs}/model.md">how the model works</a> or <a href="${source}/releases/tag/v${version}">download Coral ${version}</a>.</p>
   </section>
@@ -78,6 +79,7 @@ ${prints.map(({name,token}) => '- [' + name + '](/coral#coral=' + token + ')').j
 
 ## Use a pattern
 
+- Type “find similar” to compare a shape with 64 studies. Use “show mixes” to pair it with other motifs or “show channels” to compare the eight neural channels.
 - Choose Pattern for a repeating background, Border for a strip, or Motif for a single mark. Export SVG, PNG, or CSS.
 - Choose Type to make a display face. Use Poster for a cover. Play a loop and export an animated PNG.
 - Choose Export → Web page to put the pattern, border, and font in one HTML file. Edit the title and subtitle in Poster before exporting.
