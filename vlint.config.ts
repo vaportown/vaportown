@@ -51,7 +51,13 @@ export default defineConfig({
     "preview-menu": macPreview("menu"),
     coral: "/coral",
     "coral-plain": { url: "/coral", javascript: false, ready: "main h1" },
-    "coral-studio": { url: "/coral#studio", ready: "#coral-app[data-ready=true]" },
+    "coral-studio": {
+      url: "/coral#studio", ready: "#coral-app[data-ready=true]",
+      async expect(page) {
+        if (await page.locator("#studio:target").count())
+          throw Error("A late jump to the studio fragment can interrupt typing in WebKit.");
+      },
+    },
     "coral-return": {
       url: "/coral", views: ["desktop", "narrow"],
       async steps(page) {
@@ -72,6 +78,15 @@ export default defineConfig({
         await page.locator(".skip").press("Enter");
         if (page.url() !== recipe || !(await page.locator("#main:focus").count()))
           throw Error("Skipping the header must keep the selected print.");
+        const prompt = page.locator("#coral-app .cr-prompt input");
+        const previews = page.locator("#coral-app .cr-draft button");
+        await prompt.fill("trailing ivy");
+        await previews.nth(2).waitFor();
+        if (await previews.count() !== 3 || page.url() !== recipe)
+          throw Error("Preview three prints without replacing the selected print.");
+        await prompt.press("Escape");
+        if (await previews.first().isVisible() || page.url() !== recipe)
+          throw Error("Escape must dismiss the previews and keep the selected print.");
         await page.locator(".cr-head [data-action=export]").click();
         await page.locator("dialog:modal").waitFor();
         await page.goBack();
@@ -80,7 +95,7 @@ export default defineConfig({
         await expectLink(pattern);
         await page.locator("#cover-2").check();
         await headerLink.click();
-        await page.locator("#studio").waitFor();
+        await page.locator("#coral-app[data-ready=true]").waitFor();
         await expectLink("#cover");
         await headerLink.click();
         await page.locator(".jacket").waitFor();

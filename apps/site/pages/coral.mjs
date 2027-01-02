@@ -62,6 +62,7 @@ const body = `<div class="page" id="cover">
   </div>
   <section class="imprint">
     <h2>Inside Coral</h2>
+    <p>Type “trailing ivy” and pause to compare three prints. Choose one, or press Escape to keep your work.</p>
     <p>Start with one of 16 motifs or import an image. Drag across the map to mix four patterns. Pick a symmetry, adjust the inks, and play a loop. The model runs on your device. Your prompts and images stay there.</p>
     <p>Type “find similar” to compare a shape with the <a href="${docs}/grammar.md#find-variations">64 studies in the atlas</a>. Try “show channels” to see how each of the eight neural channels changes the pattern.</p>
     <p>To try the print on a page, edit the title in Poster and choose Web page in Export. The HTML file holds the background, border, five inks, and display font. Open it offline or print it.</p>
@@ -78,7 +79,7 @@ const markdown = `# ${title}
 
 ${headline} [Open the studio](/coral#studio).
 
-Try “gold vines on indigo” or start with a print. Drag the marker between four motifs on the latent map. The neural model and prompt index run on this device. Imported images stay out of shared links.
+Type “trailing ivy” and pause to compare three prints. Choose one, or press Escape to keep your work. Drag the marker between four motifs on the latent map. The neural model and prompt index run on this device. Imported images stay out of shared links.
 
 ${prints.map(({name,token}) => '- [' + name + '](/coral#coral=' + token + ')').join('\n')}
 
