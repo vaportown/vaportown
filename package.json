@@ -46,7 +46,7 @@
   "devDependencies": {
     "@types/node": "24.10.1",
     "@types/three": "0.176.0",
-    "@vaportown/coral": "https://github.com/vaportown/coral/releases/download/v0.1.1/vaportown-coral-0.1.1.tgz",
+    "@vaportown/coral": "https://github.com/vaportown/coral/releases/download/v0.1.2/vaportown-coral-0.1.2.tgz",
     "@vaportown/vlint": "https://github.com/vaportown/vlint/releases/download/v0.10.0/vaportown-vlint-0.10.0.tgz",
     "fast-check": "4.5.3",
     "fflate": "0.8.3",

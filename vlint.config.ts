@@ -52,6 +52,24 @@ export default defineConfig({
     coral: "/coral",
     "coral-plain": { url: "/coral", javascript: false, ready: "main h1" },
     "coral-studio": { url: "/coral#studio", ready: "#coral-app[data-ready=true]" },
+    "coral-return": {
+      url: "/coral", views: ["desktop", "narrow"],
+      async steps(page) {
+        await page.locator("#cover-3").check();
+        await page.locator(".bookplate [data-open-coral]").click();
+        await page.locator("#coral-app[data-ready=true]").waitFor();
+        const recipe = page.url();
+        await page.locator(".skip").press("Enter");
+        if (page.url() !== recipe || !(await page.locator("#main:focus").count()))
+          throw Error("Skipping the header must keep the selected print.");
+        await page.locator(".cr-head [data-action=export]").click();
+        await page.locator("dialog:modal").waitFor();
+        await page.goBack();
+        await page.locator(".jacket").waitFor();
+        if (await page.locator("dialog:modal").count()) throw Error("Back left a modal open.");
+        await page.locator("#cover-2").check();
+      },
+    },
     grid: "/grid",
     "grid-plain": { url: "/grid", javascript: false, ready: "main h1" },
     "docs-grid": "/docs/grid",

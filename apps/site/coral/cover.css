@@ -39,6 +39,7 @@
 .uses { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .uses section { display: grid; grid-template-rows: auto 1fr auto; justify-items: start; gap: 10px; }
 .uses p { max-width: 37ch; }
+.uses [data-scene-site] { display: none; }
 .uses p, .imprint p { color: var(--soft); }
 .imprint { display: grid; gap: 14px; }
 .imprint p { max-width: 72ch; }

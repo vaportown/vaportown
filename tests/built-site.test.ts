@@ -278,6 +278,9 @@ it("prints every Coral swatch through the versioned engine behind the Worker", a
   const markdown = await (await ask("/coral.md")).text();
   for (const token of tokens) {
     assert.ok(markdown.includes("/coral#coral=" + token), token);
+    for (const host of ["npc.ing", "the.rip"]) {
+      assert.ok(cover.includes('href="https://' + host + '/#coral=' + token + '"'), host + " " + token);
+    }
     const r = decode(token);
     const { color } = paint(surface(engine, r, 64), r, 64);
     assert.ok(new Set(color).size > 8, token);
