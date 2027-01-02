@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { after, before, it } from "node:test";
 import { parse } from "parse5";
+import { unzipSync } from "fflate";
 import { createEngine, decode, paint, surface } from "@vaportown/coral";
 import { macAppcast, macDownload } from "../apps/site/mac-release.mjs";
 import { entries } from "../apps/site/changelog/entries.mjs";
@@ -281,6 +282,23 @@ it("prints every Coral swatch through the versioned engine behind the Worker", a
   const tokens = new Set(samples.map(node => attribute(node, "value")!));
   assert.equal(tokens.size, 6);
   const markdown = await (await ask("/coral.md")).text();
+  const download = base + "/Coral.zip";
+  assert.ok(cover.includes('<a download href="' + download + '">'));
+  assert.ok(markdown.includes(download));
+  const response = await ask(download);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type") ?? "", /zip/);
+  assert.equal(response.headers.get("cache-control"), "public, max-age=31536000, immutable");
+  const archive = unzipSync(new Uint8Array(await response.arrayBuffer()));
+  assert.deepEqual(Object.keys(archive), ["Coral.html"]);
+  const book = new TextDecoder().decode(archive["Coral.html"]);
+  assert.ok(book.includes("Offline edition · " + edition.version));
+  assert.ok(book.includes('id="plates"') && book.includes('id="coral-app"'));
+  for (const file of ["lib/coral.wasm", "lib/coral.bin", "semantic/patterns.bin"]) {
+    const bytes = readFileSync(new URL("../" + file, import.meta.resolve("@vaportown/coral")));
+    assert.ok(book.includes(bytes.toString("base64")), file);
+  }
+
   for (const token of tokens) {
     assert.ok(markdown.includes("/coral#coral=" + token), token);
     for (const host of ["npc.ing", "the.rip"]) {

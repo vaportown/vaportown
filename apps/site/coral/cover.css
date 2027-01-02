@@ -34,7 +34,9 @@
   content: ""; display: block; width: 14px; height: 14px; margin: 8px; border: 4px solid var(--paper);
   background: var(--ink); border-radius: 50%; box-shadow: 0 0 0 1px #0007;
 }
-.colophon { font-size: 14px; color: var(--soft); margin-top: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+.colophon { font-size: 14px; color: var(--soft); margin-top: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; }
+.colophon .resources { display: flex; flex-wrap: wrap; column-gap: 20px; }
+.colophon a { display: flex; align-items: center; min-height: 32px; }
 .uses, .imprint { border-top: 1px solid var(--line); margin-top: 36px; padding-top: 32px; }
 .uses { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .uses section { display: grid; grid-template-rows: auto 1fr auto; justify-items: start; gap: 10px; }
@@ -58,7 +60,8 @@
   .samples > div { column-gap: 12px; }
   .sample-ink { background-size: 82px; }
   .uses, .imprint { margin-top: 26px; padding-top: 20px; }
-  .colophon { font-size: 14px; }
+  .colophon a { min-height: 44px; }
+  .colophon a[download] { flex-basis: 100%; }
 }
 @media (scripting: none) {
   #cover [data-open-coral], .head a[href="#studio"] { display: none; }

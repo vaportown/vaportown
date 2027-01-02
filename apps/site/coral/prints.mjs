@@ -1,17 +1,21 @@
 // The cover uses the same recipes, type designer, and Blood module as the editor.
 // Render small repeats at build time so browsing them never downloads the model.
-import { cp, mkdir, readdir } from 'node:fs/promises';
+import { cp, mkdir, readdir, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createEngine, decode, paint, presets, surface } from '@vaportown/coral';
 import { lettering } from '@vaportown/coral/font';
+import { book } from '@vaportown/coral/book';
+import { build } from 'esbuild';
+import { zipSync } from 'fflate';
 import sharp from 'sharp';
 
 const root = dirname(fileURLToPath(import.meta.resolve('@vaportown/coral/package.json')));
 const read = name => readFileSync(join(root, name));
 export const { version } = JSON.parse(read('package.json'));
 export const base = '/assets/coral-' + version;
+export const download = base + '/Coral.zip';
 
 const net = createEngine(read('lib/coral.wasm'), read('lib/coral.bin'));
 export const prints = [0, 1, 2, 3, 5, 6].map((index, i) => {
@@ -40,4 +44,10 @@ export async function printCoral(out) {
   }
   await Promise.all(files.map(file => cp(join(root, file), join(out, base, file))));
   await cp(join(root, 'docs/card.jpg'), join(out, 'og/coral.jpg'));
+
+  // Serve the offline edition as a download. A fixed local calendar date
+  // keeps the ZIP bytes independent of the machine and time of the build.
+  const html = await book(build);
+  const archive = zipSync({ 'Coral.html': new TextEncoder().encode(html) }, { mtime: new Date(2027, 0, 2) });
+  await writeFile(join(out, download), archive);
 }
