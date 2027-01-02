@@ -111,8 +111,15 @@ test('release notes agree across the changelog, single pages, metadata, Markdown
     assert.equal(article.dateModified, updated);
     assert.equal(article.image, SITE + '/og/changelog-' + slug + '.jpg');
     const release = article.about.releaseNotes;
-    assert.match(release, /^https:\/\/github\.com\/vaportown\/vapor(?:-[a-z]+)?\/releases\/tag\/v/);
-    assert.ok(release.endsWith('/v' + encodeURIComponent(version)));
+    const tag = 'v' + encodeURIComponent(version);
+    if (note.desktopBuild !== undefined) {
+      assert.equal(product, 'mac');
+      assert.ok(Number.isSafeInteger(note.desktopBuild) && note.desktopBuild > 0);
+      assert.equal(release, `https://github.com/vaportown/vapor/releases/tag/desktop-${tag}-${note.desktopBuild}`);
+    } else {
+      const repo = ['cli', 'field'].includes(product) ? 'vapor' : 'vapor-' + product;
+      assert.equal(release, `https://github.com/vaportown/${repo}/releases/tag/${tag}`);
+    }
     const footer = elements(parse(page), 'footer').at(-1);
     const license = elements(footer, 'a').find(link => attr(link, 'href')?.endsWith('/LICENSE'));
     assert.ok(license, path);

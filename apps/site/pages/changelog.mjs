@@ -30,8 +30,11 @@ const notes = entries.toSorted((a, b) => b.released.localeCompare(a.released)).m
   slugs.add(entry.slug);
   const { name, repo } = catalog.get(entry.product);
   const path = root + '/' + entry.slug;
-  const repository = `https://github.com/vaportown/${repo}`;
-  const tag = 'v' + encodeURIComponent(entry.version);
+  // The Mac desktop app ships with Vapor. Older companion releases stay in vapor-mac.
+  const desktop = entry.desktopBuild !== undefined;
+  const repository = `https://github.com/vaportown/${desktop ? 'vapor' : repo}`;
+  const version = 'v' + encodeURIComponent(entry.version);
+  const tag = desktop ? `desktop-${version}-${entry.desktopBuild}` : version;
   const release = `${repository}/releases/tag/${tag}`;
   const license = `${repository}/blob/${tag}/LICENSE`;
   return { ...entry, name, release, license, path, url: SITE + path, updated: entry.updated ?? entry.published };
